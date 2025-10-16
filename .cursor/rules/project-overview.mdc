@@ -1,0 +1,284 @@
+---
+alwaysApply: true
+---
+
+I am working to build a Healthcare based start-up, that would be sold as a product into individual hospitals in the UK (NHS trusts). The start-up is focused on performance management of doctors, and aims to provide insights and analysis through the use of 3 previously siloed data sources. 
+1) Job planning data (i.e. Consultant shift plans -- backward looking) 
+2) Patient activity data (i.e. Electronic Patient Records, or EPRs -- backward looking) 
+3) Demand forecasting data (i.e., 1 and 5 year forecast for number of patients by speciality -- forward looking) 
+The idea of the tool is to have essentially a performance management dashboard, that provides various cuts and views of the data for medical management staff, as well as clinicians themselves. Simplicity and intuitiveness of the tool is key. 
+
+## Project Overview
+
+**Project Name:** HOPS (Hospital Operations Performance System)  
+**Current Status:** Mock frontend completed and approved  
+**Next Phase:** Build production frontend with backend integration  
+**Tech Stack:** Vite + React + Tailwind CSS + React Router + React Query
+
+---
+
+## 1. Project Goals
+
+Build a production-ready web application with:
+
+1. **Public Marketing Site** - Homepage for hospitals to learn about HOPS before purchasing
+2. **Authentication System** - Login for hospital trusts with purchased licenses (we will be using Microsoft Entra ID with httpCookies for authentication)
+3. **Data Upload Interface** - Allow trusts to upload job planning, EPR, and demand forecasting data
+4. **Performance Dashboard** - Convert mock dashboard to use real API data (main post-login landing page, most of the code here is already complete in the mock dashboard) 
+5. **Demand Forecasting Dashboard** - Separate dashboard for scenario planning and forecasting 
+
+## 2. Project Structure
+
+### Recommended Folder Organization (Initial rough idea/outline)
+
+```
+hops-frontend/
+├── src/
+│   ├── components/
+│   │   ├── common/              # Reusable UI components
+│   │   │   ├── Button.jsx
+│   │   │   ├── Card.jsx
+│   │   │   ├── Modal.jsx
+│   │   │   ├── Layout.jsx
+│   │   │   ├── LoadingSpinner.jsx
+│   │   │   └── ErrorMessage.jsx
+│   │   ├── marketing/           # Marketing site components
+│   │   │   ├── Hero.jsx
+│   │   │   ├── Features.jsx
+│   │   │   ├── Benefits.jsx
+│   │   │   ├── Testimonials.jsx
+│   │   │   ├── CallToAction.jsx
+│   │   │   ├── Navigation.jsx
+│   │   │   └── Footer.jsx
+│   │   ├── auth/               # Authentication components
+│   │   │   ├── LoginForm.jsx
+│   │   │   ├── ProtectedRoute.jsx
+│   │   │   └── AuthLayout.jsx
+│   │   ├── dashboard/          # Main performance dashboard
+│   │   │   ├── TrustView.jsx
+│   │   │   ├── SpecialtyView.jsx
+│   │   │   ├── ConsultantView.jsx
+│   │   │   ├── MetricCard.jsx
+│   │   │   ├── MetricTrendModal.jsx
+│   │   │   ├── SpecialtyRow.jsx
+│   │   │   ├── ConsultantRow.jsx
+│   │   │   ├── DateRangeFilter.jsx
+│   │   │   └── TabNavigation.jsx
+│   │   ├── upload/             # Data upload functionality
+│   │   │   ├── UploadWizard.jsx
+│   │   │   ├── FileUploader.jsx
+│   │   │   ├── DataTypeSelector.jsx
+│   │   │   ├── DataPreview.jsx
+│   │   │   ├── ValidationResults.jsx
+│   │   │   └── UploadProgress.jsx
+│   │   └── forecasting/        # Demand forecasting dashboard
+│   │       ├── ForecastDashboard.jsx
+│   │       ├── ScenarioPlanner.jsx
+│   │       ├── ScenarioComparison.jsx
+│   │       ├── DemandProjection.jsx
+│   │       └── WhatIfAnalysis.jsx
+│   ├── pages/                  # Page-level components
+│   │   ├── Home.jsx           # Marketing homepage
+│   │   ├── Login.jsx          # Login page
+│   │   ├── Dashboard.jsx      # Main performance dashboard
+│   │   ├── Upload.jsx         # Data upload page
+│   │   └── Forecasting.jsx    # Demand forecasting page
+│   ├── services/              # API integration
+│   │   ├── api.js            # Base axios configuration
+│   │   ├── auth.js           # Authentication endpoints
+│   │   ├── dashboard.js      # Dashboard data endpoints
+│   │   ├── upload.js         # File upload endpoints
+│   │   └── forecasting.js    # Forecasting endpoints
+│   ├── hooks/                 # Custom React hooks
+│   │   ├── useAuth.js
+│   │   ├── useDashboardData.js
+│   │   ├── useUpload.js
+│   │   └── useForecastData.js
+│   ├── context/               # React Context providers
+│   │   ├── AuthContext.jsx
+│   │   └── DashboardContext.jsx
+│   ├── utils/                 # Utility functions
+│   │   ├── formatters.js     # Data formatting utilities
+│   │   ├── validators.js     # Input validation functions
+│   │   ├── constants.js      # App-wide constants
+│   │   └── calculations.js   # Metric calculations
+│   ├── App.jsx                # Main app with routing
+│   ├── main.jsx              # Entry point
+│   └── index.css             # Global styles
+├── public/
+│   ├── assets/
+│   │   ├── images/
+│   │   └── logos/
+│   └── favicon.ico
+├── .env.development
+├── .env.production
+├── vite.config.js
+├── tailwind.config.js
+├── package.json
+└── README.md
+
+
+## 3. Development Phases & Build Order
+
+### Phase 1: Foundation & Setup
+
+#### 1.1 Initialize New Vite React Project
+- Complete
+
+### Phase 2: Marketing Homepage
+
+**Priority:** Build second (Week 1-2)  
+**Rationale:** No backend dependency, establishes brand, can deploy immediately
+
+#### 2.1 Components to Build
+
+**Hero Section (Hero.jsx):**
+
+- Large headline explaining HOPS value proposition
+- Subheading with key benefit
+- Primary CTA button (e.g., "Request Demo")
+- Hero image or illustration
+
+**Features Section (Features.jsx):**
+
+- Grid of 4-6 key features with icons
+- Each feature: icon, title, description
+- Focus on solving hospital operational challenges
+
+**Benefits Section (Benefits.jsx):**
+
+- 3-4 main benefits for hospitals
+- Use statistics or data points if available
+- Include visual elements (charts, graphs)
+
+**Testimonials Section (Testimonials.jsx):**
+
+- Placeholder for future customer testimonials
+- Professional layout with quote styling
+
+**Call-to-Action Section (CallToAction.jsx):**
+
+- Secondary CTA encouraging contact/demo
+- Contact information or form
+
+**Navigation (Navigation.jsx):**
+
+- Top navigation bar
+- Logo (left)
+- Menu items: Home, Features, Pricing(?), Login (right)
+- Sticky header on scroll
+
+**Footer (Footer.jsx):**
+
+- Company information
+- Links (About, Contact, Privacy, Terms)
+- Social media links (if applicable)
+
+
+#### 2.2 Home Page Assembly (pages/Home.jsx)
+
+#### 2.3 Design Guidelines
+
+- Use Tailwind CSS for all styling
+- Maintain professional healthcare/medical aesthetic
+- Color scheme: Blues, greens, whites (trust, professionalism, cleanliness)
+- Ensure responsive design (mobile, tablet, desktop)
+- Use lucide-react icons consistently
+
+### Phase 3: Authentication System
+
+**Priority:** Build third (Week 2)  
+**Rationale:** Foundation for all protected features
+
+#### 3.1 Base API Configuration (services/api.js)
+
+#### 3.2 Authentication Service (services/auth.js)
+
+#### 3.3 Auth Context (context/AuthContext.jsx)
+
+#### 3.4 Login Form Component (components/auth/LoginForm.jsx)
+
+#### 3.5 Login Page (pages/Login.jsx)
+
+#### 3.6 Protected Route Component (components/auth/ProtectedRoute.jsx)
+
+#### 3.7 Main App Router (App.jsx)
+
+### Phase 4: Data Upload Interface
+
+**Priority:** Build fourth (Week 2-3)  
+**Rationale:** Required before dashboard can display real data; enables end-to-end testing
+
+#### 4.1 Upload Service (services/upload.js)
+
+#### 4.2 Upload Hook (hooks/useUpload.js)
+
+#### 4.3 Data Type Selector Component (components/upload/DataTypeSelector.jsx)
+
+#### 4.4 File Uploader Component (components/upload/FileUploader.jsx)
+
+#### 4.5 Upload Wizard Component (components/upload/UploadWizard.jsx)
+
+#### 4.6 Data Preview Component (components/upload/DataPreview.jsx)
+
+#### 4.7 Validation Results Component (components/upload/ValidationResults.jsx)
+
+#### 4.8 Upload Progress Component (components/upload/UploadProgress.jsx)
+
+#### 4.9 Upload Page (pages/Upload.jsx)
+
+### Phase 5: Convert Mock Dashboard to Real Dashboard
+
+**Priority:** Build fifth (Week 3-4)  
+**Rationale:** Core functionality; builds on existing mock UI
+
+#### 5.1 Dashboard Service (services/dashboard.js)
+
+#### 5.2 Dashboard Hook (hooks/useDashboardData.js)
+
+#### 5.3 Refactoring Strategy for Dashboard
+
+**Step-by-step approach to convert mock to real:**
+
+1. **Copy mock App.jsx to Dashboard.jsx**
+    - Move the entire dashboard logic from mock `App.jsx` to new `pages/Dashboard.jsx`
+    - Keep the same component structure initially
+2. **Extract mock data to separate file**
+3. **Replace state with API calls**
+**Update data flow**
+    - Keep the same UI components (MetricCard, SpecialtyRow, etc.)
+    - Just change the data source from mock to API response
+    - Ensure API response structure matches mock data structure
+5. **Add loading and error states
+
+#### 5.4 Updated Dashboard Page Structure (pages/Dashboard.jsx)
+
+**Important Note:** The existing components from the mock (MetricCard, SpecialtyRow, ConsultantRow, etc.) can be reused with minimal changes. The main difference is that they'll receive data from API calls instead of mock data.
+
+---
+
+### Phase 6: Demand Forecasting Dashboard
+
+**Priority:** Build last (Week 4-5)  
+**Rationale:** Most complex; can iterate based on feedback
+
+#### 6.1 Forecasting Service (services/forecasting.js)
+
+#### 6.2 Forecasting Hook (hooks/useForecastData.js)
+
+#### 6.3 Forecasting Dashboard Page (pages/Forecasting.jsx)
+
+#### 6.4 Key Forecasting Components (Placeholders)
+
+Create these components based on your specific forecasting requirements:
+
+**components/forecasting/ScenarioList.jsx:**
+
+**components/forecasting/ScenarioPlanner.jsx:**
+
+**components/forecasting/DemandProjection.jsx:**
+
+**components/forecasting/ScenarioComparison.jsx:**
+
+
+

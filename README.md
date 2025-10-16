@@ -1,16 +1,67 @@
-# React + Vite
+# HOPS Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+[![Azure Static Web Apps CI/CD](https://github.com/alexbull1999/HOPS_FRONTEND/actions/workflows/azure-static-web-apps-mango-bush-079525710.yml/badge.svg)](https://github.com/alexbull1999/HOPS_FRONTEND/actions)
 
-Currently, two official plugins are available:
+Hospital Operations Performance System - Frontend Application
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 🚀 Live Site
 
-## React Compiler
+**Development:** https://mango-bush-079525710.2.azurestaticapps.net/
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🧪 Development
+```bash
+# Install dependencies
+npm install
 
-## Expanding the ESLint configuration
+# Run development server
+npm run dev
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+# Run tests
+npm test
+
+# Run tests once
+npm run test:run
+
+# Run linting
+npm run lint
+
+# Fix linting issues
+npm run lint:fix
+
+# Build for production
+npm run build
+```
+
+## ✅ CI/CD Pipeline
+
+Every push to `main` triggers:
+1. ✅ ESLint code quality checks
+2. ✅ Vitest unit tests
+3. ✅ Build verification
+4. 🚀 Automatic deployment to Azure (only if all tests pass)
+
+## 📁 Project Structure
+```
+hops-frontend/
+├── src/
+│   ├── components/      # React components
+│   ├── pages/          # Page components
+│   ├── services/       # API services
+│   ├── hooks/          # Custom hooks
+│   ├── context/        # React context
+│   ├── utils/          # Utility functions
+│   └── test/           # Test configuration
+├── .github/
+│   └── workflows/      # GitHub Actions
+└── package.json
+```
+
+## 🧑‍💻 Tech Stack
+
+- **Framework:** React 18 + Vite
+- **Styling:** Tailwind CSS
+- **Routing:** React Router
+- **State:** React Query
+- **Testing:** Vitest + React Testing Library
+- **Linting:** ESLint
+- **Deployment:** Azure Static Web Apps
