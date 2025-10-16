@@ -26,7 +26,7 @@ export default function ContactForm({ onSubmit: onSubmitProp }) {
         await new Promise((r) => setTimeout(r, 800));
       }
       reset();
-    } catch (e) {
+    } catch {
       // Swallow for now; surface in UI below
     }
   }
