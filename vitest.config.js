@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     globals: true,
-    environment: 'jsdom',
+    environment: 'happy-dom',  // Changed from 'jsdom'
     setupFiles: './src/test/setup.js',
     css: true,
   },
