@@ -1,4 +1,4 @@
-name: CD - Deploy to Azure
+name: CI/CD - Build, Test & Deploy
 
 on:
   push:
@@ -10,32 +10,46 @@ on:
       - main
 
 jobs:
-  # Wait for CI to pass first
-  check_ci:
-    runs-on: ubuntu-latest
+  # Job 1: Run tests and build
+  build_and_test:
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    runs-on: ubuntu-latest
+    name: Build and Test
     steps:
-      - name: Wait for CI to pass
-        uses: fountainhead/action-wait-for-check@v1.2.0
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          checkName: build-and-test
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-  # Deploy only if CI passed
-  build_and_deploy_job:
-    needs: check_ci
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run tests
+        run: npm run test:run
+
+      - name: Build application
+        run: npm run build
+
+  # Job 2: Deploy to Azure (only if tests pass)
+  deploy:
+    needs: build_and_test  # This ensures deploy only runs if build_and_test succeeds
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
     runs-on: ubuntu-latest
-    name: Build and Deploy Job
+    name: Deploy to Azure
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
         with:
           submodules: true
-          lfs: false
 
       - name: Build And Deploy
-        id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_MANGO_BUSH_079525710 }}
@@ -45,13 +59,13 @@ jobs:
           api_location: ""
           output_location: "dist"
 
+  # Job 3: Close PR (cleanup)
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
     runs-on: ubuntu-latest
     name: Close Pull Request Job
     steps:
       - name: Close Pull Request
-        id: closepullrequest
         uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_MANGO_BUSH_079525710 }}
