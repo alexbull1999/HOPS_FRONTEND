@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NavLink } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import Logo from '../common/Logo';
 
@@ -7,8 +8,9 @@ export default function Navigation() {
 
   const navLinks = [
     { name: 'Home', href: '/' },
-    { name: 'Features', href: '#features' },
-    { name: 'About', href: '#team' },
+    { name: 'Features', href: '/features' },
+    { name: 'About', href: '/about' },
+    { name: 'Pricing', href: '/pricing' },
     { name: 'Contact', href: '/contact' },
   ];
 
@@ -23,13 +25,20 @@ export default function Navigation() {
           <div className="hidden md:flex items-center gap-8">
             <div className="flex items-center gap-6">
               {navLinks.map((link) => (
-                <a
+                <NavLink
                   key={link.name}
-                  href={link.href}
-                  className="text-gray-600 hover:text-gray-900 font-medium transition-colors"
+                  to={link.href}
+                  className={({ isActive }) =>
+                    `font-medium transition-colors ${
+                      isActive
+                        ? 'text-blue-700 border-b-2 border-blue-700 pb-0.5'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`
+                  }
+                  end={link.href === '/'}
                 >
                   {link.name}
-                </a>
+                </NavLink>
               ))}
             </div>
             
@@ -61,14 +70,19 @@ export default function Navigation() {
         <div className="md:hidden bg-white border-b border-gray-100">
           <div className="px-4 pt-2 pb-3 space-y-1">
             {navLinks.map((link) => (
-              <a
+              <NavLink
                 key={link.name}
-                href={link.href}
-                className="block px-3 py-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium"
+                to={link.href}
+                className={({ isActive }) =>
+                  `block px-3 py-2 rounded-md font-medium ${
+                    isActive ? 'text-blue-700 bg-blue-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                  }`
+                }
                 onClick={() => setIsMenuOpen(false)}
+                end={link.href === '/'}
               >
                 {link.name}
-              </a>
+              </NavLink>
             ))}
             <a
               href="/login"
