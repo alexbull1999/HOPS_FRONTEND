@@ -16,6 +16,7 @@ const msalConfig = {
     authority,
     knownAuthorities: [ciamDomain],
     redirectUri,
+    navigateToLoginRequestUrl: false,
   },
   cache: {
     cacheLocation: 'sessionStorage',
