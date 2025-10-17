@@ -2,17 +2,28 @@ import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import Logo from '../common/Logo';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Navigation() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { isAuthenticated, logout, loading } = useAuth();
 
-  const navLinks = [
-    { name: 'Home', href: '/' },
-    { name: 'Features', href: '/features' },
-    { name: 'About', href: '/about' },
-    { name: 'Pricing', href: '/pricing' },
-    { name: 'Contact', href: '/contact' },
-  ];
+  const navLinks = isAuthenticated
+    ? [
+        { name: 'Dashboard', href: '/dashboard' },
+        { name: 'Forecasting', href: '/forecasting' },
+      ]
+    : [
+        { name: 'Home', href: '/' },
+        { name: 'Features', href: '/features' },
+        { name: 'About', href: '/about' },
+        { name: 'Pricing', href: '/pricing' },
+        { name: 'Contact', href: '/contact' },
+      ];
+
+  const handleLogout = async () => {
+    await logout();
+  };
 
   return (
     <nav className="fixed top-0 w-full bg-white/95 backdrop-blur-sm border-b border-gray-100 z-50">
@@ -42,13 +53,23 @@ export default function Navigation() {
               ))}
             </div>
             
-            {/* Login Button */}
-            <a
-              href="/login"
-              className="ml-4 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
-            >
-              Login
-            </a>
+            {/* Auth Action */}
+            {isAuthenticated ? (
+              <button
+                onClick={handleLogout}
+                disabled={loading}
+                className="ml-4 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 disabled:opacity-50"
+              >
+                {loading ? 'Signing out…' : 'Logout'}
+              </button>
+            ) : (
+              <a
+                href="/login"
+                className="ml-4 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+              >
+                Login
+              </a>
+            )}
           </div>
           
           {/* Mobile menu button */}
@@ -84,13 +105,22 @@ export default function Navigation() {
                 {link.name}
               </NavLink>
             ))}
-            <a
-              href="/login"
-              className="block w-full mt-2 px-3 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 text-center"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Login
-            </a>
+            {isAuthenticated ? (
+              <button
+                onClick={() => { setIsMenuOpen(false); handleLogout(); }}
+                className="block w-full mt-2 px-3 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 text-center"
+              >
+                Logout
+              </button>
+            ) : (
+              <a
+                href="/login"
+                className="block w-full mt-2 px-3 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 text-center"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Login
+              </a>
+            )}
           </div>
         </div>
       )}
