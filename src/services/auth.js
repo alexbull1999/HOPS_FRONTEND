@@ -76,8 +76,8 @@ export async function getAccessToken(scopes = []) {
     });
     
     return response.accessToken;
-  } catch (_silentError) {
-    // Silent token acquisition failed, try popup (error intentionally not logged)
+  } catch {
+    // Silent token acquisition failed, try popup
     logger.log('Silent token acquisition failed, trying popup');
     try {
       const response = await msalInstance.acquireTokenPopup({
