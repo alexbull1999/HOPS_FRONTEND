@@ -1,19 +1,98 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { exchangeTokenForCookie } from '../services/authExchange';
+import { getAuthResponse } from '../main';
+import { logger } from '../utils/logger';
+import ErrorMessage from '../components/common/ErrorMessage';
 
 export default function AuthCallback() {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const hasProcessed = useRef(false);
+  const [error, setError] = useState(null);
+  const [isProcessing, setIsProcessing] = useState(true);
 
   useEffect(() => {
-    // The redirect has already been handled in main.jsx
-    // Just navigate to dashboard
-    navigate('/dashboard', { replace: true });
-  }, [navigate]);
+    // Skip if we've already processed in this session
+    if (hasProcessed.current) {
+      logger.log('Already processed auth callback, skipping');
+      return;
+    }
+
+    logger.log('=== AuthCallback mounted ===');
+    logger.log('isAuthenticated from context:', isAuthenticated);
+    
+    // Mark as processed immediately to prevent double-call in StrictMode
+    hasProcessed.current = true;
+    
+    const processAuth = async () => {
+      try {
+        // Get the auth response from main.jsx (more secure than sessionStorage)
+        const authResponse = getAuthResponse();
+        
+        if (!authResponse) {
+          logger.warn('No auth response found');
+          navigate('/login', { replace: true });
+          return;
+        }
+
+        logger.log('Processing auth response for:', authResponse.account.username);
+        
+        // Exchange token for cookie using the access token from the response
+        await exchangeTokenForCookie(authResponse);
+        
+        logger.log('✓ Token exchange successful - navigating to dashboard');
+        
+        // Navigate immediately - no artificial delay needed
+        navigate('/dashboard', { replace: true });
+        
+      } catch (error) {
+        logger.errorProd('Auth callback failed', error);
+        
+        // Set error and allow user to retry or go back to login
+        setError(error.response?.data?.message || error.message || 'Authentication failed');
+        setIsProcessing(false);
+      }
+    };
+
+    processAuth();
+  }, [navigate, isAuthenticated]);
+
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <div className="max-w-md w-full space-y-6">
+          <h1 className="text-2xl font-semibold text-red-600">Authentication Failed</h1>
+          <ErrorMessage>{error}</ErrorMessage>
+          <p className="text-sm text-gray-600">
+            We couldn't complete your sign-in. This could be due to:
+          </p>
+          <ul className="text-sm text-gray-600 list-disc list-inside space-y-1">
+            <li>Backend server is not responding</li>
+            <li>Invalid or expired token</li>
+            <li>Network connectivity issues</li>
+          </ul>
+          <button
+            onClick={() => navigate('/login', { replace: true })}
+            className="w-full rounded-md bg-blue-600 text-white py-2 px-4 hover:bg-blue-700"
+          >
+            Return to Login
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6 w-full">
       <div className="w-full max-w-md space-y-4">
-        <div className="text-gray-700">Completing sign-in…</div>
+        <div className="text-gray-700">
+          {isProcessing ? 'Completing sign-in...' : 'Redirecting...'}
+        </div>
+        <div className="text-xs text-gray-500">
+          Please wait while we verify your credentials.
+        </div>
       </div>
     </div>
   );

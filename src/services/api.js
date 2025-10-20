@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getAccessToken, apiScopes } from './auth';
+import { logger } from '../utils/logger';
 
 const baseURL = import.meta.env.VITE_API_BASE_URL;
 
@@ -8,30 +8,38 @@ export const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: true, // Important: send cookies with requests
 });
 
-// Attach JWT token to requests
-api.interceptors.request.use(async (config) => {
-  try {
-    const token = await getAccessToken([apiScopes.read, apiScopes.write]);
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-  } catch (error) {
-    console.warn('Failed to get access token:', error);
-    // Don't block the request, let the backend handle auth
-  }
-  return config;
-});
+// List of endpoints that should NOT trigger automatic redirect on 401
+const AUTH_ENDPOINTS = [
+  '/auth/set-token',
+  '/auth/logout',
+  '/auth/verify',
+  '/auth/refresh',
+];
 
-// Handle 401 responses by clearing tokens and redirecting to login
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      // Token expired or invalid, redirect to login
-      window.location.href = '/login';
+    const requestUrl = error.config?.url || '';
+    
+    // Check if this is an auth endpoint
+    const isAuthEndpoint = AUTH_ENDPOINTS.some(endpoint => 
+      requestUrl.includes(endpoint)
+    );
+    
+    // Only redirect to login for 401 on non-auth endpoints
+    if (error.response?.status === 401 && !isAuthEndpoint) {
+      logger.warn('401 Unauthorized - redirecting to login');
+      logger.log('Failed request URL:', requestUrl);
+      
+      // Avoid redirect loops - check if we're already on login page
+      if (!window.location.pathname.includes('/login')) {
+        window.location.href = '/login';
+      }
     }
+    
     return Promise.reject(error);
   }
 );

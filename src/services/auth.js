@@ -1,4 +1,5 @@
 import { PublicClientApplication, LogLevel } from '@azure/msal-browser';
+import { logger } from '../utils/logger';
 
 const clientId = import.meta.env.VITE_AAD_CLIENT_ID;
 const tenantId = import.meta.env.VITE_AAD_TENANT_ID;
@@ -37,16 +38,24 @@ const msalConfig = {
 
 export const msalInstance = new PublicClientApplication(msalConfig);
 
-// Login request - remove the user flow parameter for CIAM
+// Backend API Client ID - this is the backend's client ID, not the frontend's
+const backendApiClientId = import.meta.env.VITE_BACKEND_CLIENT_ID || 'f11c4c30-e0fe-412c-866e-b54b2a1b53fb';
+
+// Login request - request access to the backend API
 export const loginRequest = {
-  scopes: ['openid', 'profile', 'offline_access'],
+  scopes: [
+    'openid',
+    'profile',
+    'offline_access',
+    `api://${backendApiClientId}/read:data`, // Backend API scope
+  ],
 };
 
-// API scopes - update these with your actual backend API configuration
-// Ask your backend cofounder for the exact API scope URIs
+// API scopes for accessing the backend
 export const apiScopes = {
-  read: `api://${clientId}/read.data`, // Or use the backend's client ID if different
-  write: `api://${clientId}/write.data`,
+  default: [`api://${backendApiClientId}/read:data`],
+  read: [`api://${backendApiClientId}/read:data`],
+  write: [`api://${backendApiClientId}/write:data`],
 };
 
 export function getActiveAccount() {
@@ -74,7 +83,7 @@ export async function getAccessToken(scopes = []) {
       });
       return response.accessToken;
     } catch (popupError) {
-      console.error('Failed to acquire token:', popupError);
+      logger.errorProd('Failed to acquire token', popupError);
       throw popupError;
     }
   }
@@ -86,7 +95,7 @@ export async function logout() {
       postLogoutRedirectUri
     });
   } catch (error) {
-    console.error('Logout failed:', error);
+    logger.errorProd('Logout failed', error);
     throw error;
   }
 }

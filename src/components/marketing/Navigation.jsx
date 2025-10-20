@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, AlertCircle } from 'lucide-react';
 import Logo from '../common/Logo';
 import { useAuth } from '../../context/AuthContext';
+import { logger } from '../../utils/logger';
 
 export default function Navigation() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [logoutError, setLogoutError] = useState(null);
   const { isAuthenticated, logout, loading } = useAuth();
 
   const navLinks = isAuthenticated
@@ -22,13 +24,38 @@ export default function Navigation() {
       ];
 
   const handleLogout = async () => {
-    await logout();
+    setLogoutError(null);
+    try {
+      await logout();
+    } catch (error) {
+      logger.errorProd('Logout failed in Navigation', error);
+      setLogoutError('Failed to logout. Please try again.');
+    }
   };
 
   return (
-    <nav className="fixed top-0 w-full bg-white/95 backdrop-blur-sm border-b border-gray-100 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+    <>
+      {/* Logout Error Banner */}
+      {logoutError && (
+        <div className="fixed top-0 left-0 right-0 bg-red-50 border-b border-red-200 px-4 py-2 z-50">
+          <div className="max-w-7xl mx-auto flex items-center justify-between">
+            <div className="flex items-center gap-2 text-red-800 text-sm">
+              <AlertCircle className="h-4 w-4" />
+              <span>{logoutError}</span>
+            </div>
+            <button
+              onClick={() => setLogoutError(null)}
+              className="text-red-600 hover:text-red-800"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
+      
+      <nav className={`fixed w-full bg-white/95 backdrop-blur-sm border-b border-gray-100 z-40 ${logoutError ? 'top-10' : 'top-0'}`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Logo size="small" />
           
@@ -124,6 +151,7 @@ export default function Navigation() {
           </div>
         </div>
       )}
-    </nav>
+      </nav>
+    </>
   );
 }
