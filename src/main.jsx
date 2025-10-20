@@ -17,6 +17,14 @@ export function getAuthResponse() {
 
 // Only initialize and render if not in test environment
 if (import.meta.env.MODE !== 'test') {
+  // TEMPORARY: Debug environment variables
+  console.log('=== ENVIRONMENT CHECK ===');
+  console.log('MODE:', import.meta.env.MODE);
+  console.log('VITE_REDIRECT_URI:', import.meta.env.VITE_REDIRECT_URI);
+  console.log('VITE_AAD_CLIENT_ID:', import.meta.env.VITE_AAD_CLIENT_ID);
+  console.log('VITE_BACKEND_CLIENT_ID:', import.meta.env.VITE_BACKEND_CLIENT_ID);
+  console.log('VITE_API_BASE_URL:', import.meta.env.VITE_API_BASE_URL);
+  
   msalInstance.initialize().then(() => {
     logger.log('=== APP STARTING ===');
     logger.log('Current URL:', window.location.href);
@@ -50,6 +58,12 @@ if (import.meta.env.MODE !== 'test') {
         }
       })
       .catch((error) => {
+        // TEMPORARY: Log full error for debugging in production
+        console.error('Error handling redirect:', error);
+        console.error('Error name:', error?.name);
+        console.error('Error message:', error?.message);
+        console.error('Error stack:', error?.stack);
+        
         logger.errorProd('Error handling redirect', error);
         const rootElement = document.getElementById('root');
         if (rootElement) {
