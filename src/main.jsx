@@ -15,41 +15,50 @@ export function getAuthResponse() {
   return response;
 }
 
-msalInstance.initialize().then(() => {
-  logger.log('=== APP STARTING ===');
-  logger.log('Current URL:', window.location.href);
-  logger.log('Current pathname:', window.location.pathname);
-  
-  msalInstance.handleRedirectPromise()
-    .then((response) => {
-      logger.log('=== handleRedirectPromise resolved ===');
-      logger.log('Response:', response);
-      
-      if (response) {
-        logger.log('✓ Got auth response from Microsoft');
-        logger.log('Account:', response.account.username);
-        msalInstance.setActiveAccount(response.account);
+// Only initialize and render if not in test environment
+if (import.meta.env.MODE !== 'test') {
+  msalInstance.initialize().then(() => {
+    logger.log('=== APP STARTING ===');
+    logger.log('Current URL:', window.location.href);
+    logger.log('Current pathname:', window.location.pathname);
+    
+    msalInstance.handleRedirectPromise()
+      .then((response) => {
+        logger.log('=== handleRedirectPromise resolved ===');
+        logger.log('Response:', response);
         
-        // Store response in module variable (more secure than sessionStorage)
-        authResponse = response;
-        logger.log('✓ Auth response stored in memory');
-      } else {
-        logger.log('No auth response (normal page load)');
-      }
-      
-      // Render with StrictMode
-      createRoot(document.getElementById('root')).render(
-        <StrictMode>
-          <App />
-        </StrictMode>,
-      )
-    })
-    .catch((error) => {
-      logger.errorProd('Error handling redirect', error);
-      createRoot(document.getElementById('root')).render(
-        <StrictMode>
-          <App />
-        </StrictMode>,
-      )
-    });
-});
+        if (response) {
+          logger.log('✓ Got auth response from Microsoft');
+          logger.log('Account:', response.account.username);
+          msalInstance.setActiveAccount(response.account);
+          
+          // Store response in module variable (more secure than sessionStorage)
+          authResponse = response;
+          logger.log('✓ Auth response stored in memory');
+        } else {
+          logger.log('No auth response (normal page load)');
+        }
+        
+        // Render with StrictMode
+        const rootElement = document.getElementById('root');
+        if (rootElement) {
+          createRoot(rootElement).render(
+            <StrictMode>
+              <App />
+            </StrictMode>,
+          );
+        }
+      })
+      .catch((error) => {
+        logger.errorProd('Error handling redirect', error);
+        const rootElement = document.getElementById('root');
+        if (rootElement) {
+          createRoot(rootElement).render(
+            <StrictMode>
+              <App />
+            </StrictMode>,
+          );
+        }
+      });
+  });
+}

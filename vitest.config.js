@@ -5,8 +5,11 @@ export default defineConfig({
   plugins: [react()],
   test: {
     globals: true,
-    environment: 'happy-dom',  // Changed from 'jsdom'
+    environment: 'happy-dom',
     setupFiles: './src/test/setup.js',
     css: true,
+  },
+  define: {
+    'import.meta.env.MODE': JSON.stringify('test'),
   },
 });
