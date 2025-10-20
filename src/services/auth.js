@@ -76,14 +76,16 @@ export async function getAccessToken(scopes = []) {
     });
     
     return response.accessToken;
-  } catch (error) {
+  } catch (silentError) {
+    // Silent token acquisition failed, try popup
+    logger.log('Silent token acquisition failed, trying popup');
     try {
       const response = await msalInstance.acquireTokenPopup({
         scopes,
       });
       return response.accessToken;
     } catch (popupError) {
-      logger.errorProd('Failed to acquire token', popupError);
+      logger.errorProd('Failed to acquire token via popup', popupError);
       throw popupError;
     }
   }
