@@ -9,7 +9,7 @@ import { logger } from '../../utils/logger';
 export default function Navigation() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [logoutError, setLogoutError] = useState(null);
-  const { isAuthenticated, logout, loading } = useAuth();
+  const { isAuthenticated, logout } = useAuth();
 
   const navLinks = isAuthenticated
     ? [

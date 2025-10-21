@@ -57,9 +57,10 @@ export default function AuthCallback() {
             const user = await getCurrentUser();
             logger.log('✓ Backend authentication verified:', user.email || user.name);
             setUser(user);
-          } catch (error) {
+          } catch (fallbackError) {
             // If /auth/me fails, we still have the MSAL account, so continue
             logger.warn('Failed to get user data, but continuing to dashboard');
+            logger.log('Fallback error:', fallbackError.message);
           }
         }
         
@@ -78,7 +79,7 @@ export default function AuthCallback() {
     };
 
     processAuth();
-  }, [navigate, isAuthenticated]);
+  }, [navigate, isAuthenticated, setUser]);
 
   if (error) {
     return (
