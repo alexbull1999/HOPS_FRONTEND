@@ -14,6 +14,7 @@ export default function Navigation() {
   const navLinks = isAuthenticated
     ? [
         { name: 'Dashboard', href: '/dashboard' },
+        { name: 'Upload Data', href: '/upload' },
         { name: 'Forecasting', href: '/forecasting' },
       ]
     : [
