@@ -17,6 +17,7 @@ const AUTH_ENDPOINTS = [
   '/auth/logout',
   '/auth/verify',
   '/auth/refresh',
+  '/auth/me', // Get current user - used for auth verification
 ];
 
 api.interceptors.response.use(

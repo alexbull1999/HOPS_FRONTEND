@@ -101,3 +101,24 @@ export async function logout() {
     throw error;
   }
 }
+
+/**
+ * Get current user information from backend using the HTTP-only cookie
+ * This verifies the backend cookie is valid and returns user data
+ * @returns {Promise<object>} User object with email, name, role, trust, etc.
+ */
+export async function getCurrentUser() {
+  // Import api here to avoid circular dependency
+  const { api } = await import('./api');
+  
+  try {
+    const response = await api.get('/auth/me', {
+      withCredentials: true
+    });
+    
+    return response.data;
+  } catch (error) {
+    logger.log('Failed to get current user:', error.response?.status);
+    throw error;
+  }
+}

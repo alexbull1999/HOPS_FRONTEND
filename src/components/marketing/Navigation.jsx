@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Menu, X, AlertCircle } from 'lucide-react';
 import Logo from '../common/Logo';
+import UserProfileDropdown from '../common/UserProfileDropdown';
 import { useAuth } from '../../context/AuthContext';
 import { logger } from '../../utils/logger';
 
@@ -82,13 +83,7 @@ export default function Navigation() {
             
             {/* Auth Action */}
             {isAuthenticated ? (
-              <button
-                onClick={handleLogout}
-                disabled={loading}
-                className="ml-4 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 disabled:opacity-50"
-              >
-                {loading ? 'Signing out…' : 'Logout'}
-              </button>
+              <UserProfileDropdown />
             ) : (
               <a
                 href="/login"
@@ -133,12 +128,25 @@ export default function Navigation() {
               </NavLink>
             ))}
             {isAuthenticated ? (
-              <button
-                onClick={() => { setIsMenuOpen(false); handleLogout(); }}
-                className="block w-full mt-2 px-3 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 text-center"
-              >
-                Logout
-              </button>
+              <>
+                <NavLink
+                  to="/account"
+                  className={({ isActive }) =>
+                    `block px-3 py-2 rounded-md font-medium ${
+                      isActive ? 'text-blue-700 bg-blue-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                    }`
+                  }
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  My Account
+                </NavLink>
+                <button
+                  onClick={() => { setIsMenuOpen(false); handleLogout(); }}
+                  className="block w-full mt-2 px-3 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 text-center"
+                >
+                  Logout
+                </button>
+              </>
             ) : (
               <a
                 href="/login"

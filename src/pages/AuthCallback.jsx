@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { exchangeTokenForCookie } from '../services/authExchange';
+import { getCurrentUser } from '../services/auth';
 import { getAuthResponse } from '../main';
 import { logger } from '../utils/logger';
 import ErrorMessage from '../components/common/ErrorMessage';
 
 export default function AuthCallback() {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, setUser } = useAuth();
   const hasProcessed = useRef(false);
   const [error, setError] = useState(null);
   const [isProcessing, setIsProcessing] = useState(true);
@@ -40,9 +41,29 @@ export default function AuthCallback() {
         logger.log('Processing auth response for:', authResponse.account.username);
         
         // Exchange token for cookie using the access token from the response
-        await exchangeTokenForCookie(authResponse);
+        // The backend returns the user data in the response
+        const tokenExchangeResponse = await exchangeTokenForCookie(authResponse);
+        logger.log('✓ Token exchange successful');
         
-        logger.log('✓ Token exchange successful - navigating to dashboard');
+        // Use the user data from the token exchange response
+        // The backend returns: { message: '...', user: {...} }
+        if (tokenExchangeResponse?.user) {
+          logger.log('✓ User data received from token exchange:', tokenExchangeResponse.user.email || tokenExchangeResponse.user.name);
+          setUser(tokenExchangeResponse.user);
+        } else {
+          // Fallback: if no user in response, call /auth/me
+          logger.log('No user data in response, calling /auth/me...');
+          try {
+            const user = await getCurrentUser();
+            logger.log('✓ Backend authentication verified:', user.email || user.name);
+            setUser(user);
+          } catch (error) {
+            // If /auth/me fails, we still have the MSAL account, so continue
+            logger.warn('Failed to get user data, but continuing to dashboard');
+          }
+        }
+        
+        logger.log('✓ Authentication complete - navigating to dashboard');
         
         // Navigate immediately - no artificial delay needed
         navigate('/dashboard', { replace: true });
