@@ -26,6 +26,7 @@
     "react-hook-form": "^7.65.0",
     "react-router-dom": "^7.9.4",
     "recharts": "^3.2.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^4.1.12"
   },
   "devDependencies": {

@@ -1,9 +1,21 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import './index.css'
 import App from './App.jsx'
 import { msalInstance } from './services/auth'
 import { logger } from './utils/logger'
+
+// Create a React Query client
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+})
 
 // Store the auth response in a module-level variable to pass to App
 // This avoids security issues with sessionStorage
@@ -47,12 +59,14 @@ if (import.meta.env.MODE !== 'test') {
           logger.log('No auth response (normal page load)');
         }
         
-        // Render with StrictMode
+        // Render with StrictMode and QueryClientProvider
         const rootElement = document.getElementById('root');
         if (rootElement) {
           createRoot(rootElement).render(
             <StrictMode>
-              <App />
+              <QueryClientProvider client={queryClient}>
+                <App />
+              </QueryClientProvider>
             </StrictMode>,
           );
         }
@@ -69,7 +83,9 @@ if (import.meta.env.MODE !== 'test') {
         if (rootElement) {
           createRoot(rootElement).render(
             <StrictMode>
-              <App />
+              <QueryClientProvider client={queryClient}>
+                <App />
+              </QueryClientProvider>
             </StrictMode>,
           );
         }
