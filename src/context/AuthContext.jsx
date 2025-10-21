@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { MsalProvider } from '@azure/msal-react';
-import { msalInstance, loginRequest, getActiveAccount, getAccessToken, logout as msalLogout } from '../services/auth';
+import { msalInstance, loginRequest, getActiveAccount, getAccessToken, logout as msalLogout, getCurrentUser } from '../services/auth';
 import { EventType } from '@azure/msal-browser';
 import { clearAuthCookie } from '../services/authExchange';
 import { logger } from '../utils/logger';
@@ -9,11 +9,63 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [account, setAccount] = useState(() => getActiveAccount());
+  const [user, setUser] = useState(null); // Backend user data from /auth/me
   const [loading, setLoading] = useState(true); // Start as true, will verify on mount
   const [error, setError] = useState(null);
 
   useEffect(() => {
     logger.log('AuthContext initialized');
+
+    // Verify backend authentication on mount (for returning users)
+    const initializeAuth = async () => {
+      const msalAccount = getActiveAccount();
+      
+      // Only verify backend auth if:
+      // 1. User has MSAL account (logged in before)
+      // 2. Not currently in the auth callback flow (let AuthCallback handle that)
+      const isInAuthCallback = window.location.pathname === '/auth/callback';
+      
+      if (msalAccount && !isInAuthCallback) {
+        logger.log('MSAL account found, verifying backend authentication...');
+        
+        try {
+          // Check if backend cookie is still valid and get user data
+          const backendUser = await getCurrentUser();
+          logger.log('✓ Backend authentication verified:', backendUser.email || backendUser.name);
+          setUser(backendUser);
+          setAccount(msalAccount);
+        } catch (error) {
+          // Backend cookie invalid or expired (user needs to log in again)
+          if (error.response?.status === 403 || error.response?.status === 401) {
+            logger.warn('Backend cookie expired, clearing MSAL session');
+            
+            // Clear MSAL cache to sync state
+            try {
+              await msalInstance.clearCache();
+            } catch (clearError) {
+              logger.error('Failed to clear MSAL cache:', clearError);
+            }
+            
+            setAccount(null);
+            setUser(null);
+          } else {
+            // Other error (network, etc.) - keep MSAL session but log error
+            logger.error('Error verifying backend auth:', error.message);
+            setAccount(msalAccount); // Keep MSAL account, user data will be set on next successful API call
+          }
+        }
+      } else {
+        if (isInAuthCallback) {
+          logger.log('In auth callback flow, skipping auth verification');
+        } else {
+          logger.log('No MSAL account found, user needs to log in');
+        }
+      }
+      
+      setLoading(false);
+    };
+
+    initializeAuth();
 
     const callbackId = msalInstance.addEventCallback((event) => {
       logger.log('MSAL Event:', event.eventType);
@@ -24,6 +76,7 @@ export function AuthProvider({ children }) {
           msalInstance.setActiveAccount(event.payload.account);
           setAccount(event.payload.account);
           setError(null); // Clear any previous errors
+          // Note: user data will be set in AuthCallback after token exchange
         }
       }
       
@@ -41,6 +94,7 @@ export function AuthProvider({ children }) {
       if (event.eventType === EventType.LOGOUT_SUCCESS) {
         logger.log('Logout success');
         setAccount(null);
+        setUser(null);
         setError(null);
         // Note: clearAuthCookie is handled in logout function
       }
@@ -50,11 +104,9 @@ export function AuthProvider({ children }) {
         logger.log('Account changed, updating state');
         const updatedAccount = getActiveAccount();
         setAccount(updatedAccount);
+        // Note: Don't clear user here - let the auth check handle it
       }
     });
-
-    // Initial auth check complete
-    setLoading(false);
 
     return () => {
       if (callbackId) {
@@ -106,6 +158,7 @@ export function AuthProvider({ children }) {
       if (cookieCleared && !msalLoggedOut) {
         logger.warn('Cookie cleared but MSAL logout failed - continuing anyway');
         setAccount(null);
+        setUser(null);
         setLoading(false);
       }
     }
@@ -123,13 +176,15 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(() => ({
     account,
-    isAuthenticated: !!account,
+    user, // Backend user data (email, name, role, trust, etc.)
+    isAuthenticated: !!account && !!user, // Both MSAL and backend must be authenticated
     loading,
     error,
     login,
     logout,
     getToken,
-  }), [account, loading, error]);
+    setUser, // Allow updating user data (e.g., after token exchange in AuthCallback)
+  }), [account, user, loading, error]);
 
   return (
     <MsalProvider instance={msalInstance}>
