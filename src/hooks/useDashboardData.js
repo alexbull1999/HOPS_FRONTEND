@@ -1,0 +1,202 @@
+/**
+ * Custom hooks for dashboard data fetching using React Query
+ */
+
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { 
+  getTrustData, 
+  getSpecialtyData, 
+  getConsultantData, 
+  getMetricTrend 
+} from '../services/dashboard';
+import { API_CONFIG } from '../utils/constants';
+
+/**
+ * Hook to fetch trust-level data
+ * @param {string} tab - 'outpatients' or 'theatres'
+ * @param {string} dateRange - Date range filter
+ * @returns {Object} React Query result with data, loading, error states
+ */
+export const useTrustData = (tab, dateRange) => {
+  return useQuery({
+    queryKey: ['dashboard', 'trust', tab, dateRange],
+    queryFn: () => getTrustData(tab, dateRange),
+    staleTime: API_CONFIG.STALE_TIME,
+    cacheTime: API_CONFIG.CACHE_TIME,
+    retry: API_CONFIG.RETRY_COUNT,
+    retryDelay: API_CONFIG.RETRY_DELAY,
+    // Keep previous data while fetching new data (for smooth transitions)
+    keepPreviousData: true
+  });
+};
+
+/**
+ * Hook to fetch specialty-level data
+ * @param {string} specialtyId - Specialty identifier
+ * @param {string} tab - 'outpatients' or 'theatres'
+ * @param {string} dateRange - Date range filter
+ * @param {boolean} enabled - Whether to enable the query (default: true)
+ * @returns {Object} React Query result with data, loading, error states
+ */
+export const useSpecialtyData = (specialtyId, tab, dateRange, enabled = true) => {
+  return useQuery({
+    queryKey: ['dashboard', 'specialty', specialtyId, tab, dateRange],
+    queryFn: () => getSpecialtyData(specialtyId, tab, dateRange),
+    staleTime: API_CONFIG.STALE_TIME,
+    cacheTime: API_CONFIG.CACHE_TIME,
+    retry: API_CONFIG.RETRY_COUNT,
+    retryDelay: API_CONFIG.RETRY_DELAY,
+    enabled: enabled && !!specialtyId,
+    keepPreviousData: true
+  });
+};
+
+/**
+ * Hook to fetch consultant-level data
+ * @param {string} consultantId - Consultant identifier
+ * @param {string} tab - 'outpatients' or 'theatres'
+ * @param {string} dateRange - Date range filter
+ * @param {boolean} enabled - Whether to enable the query (default: true)
+ * @returns {Object} React Query result with data, loading, error states
+ */
+export const useConsultantData = (consultantId, tab, dateRange, enabled = true) => {
+  return useQuery({
+    queryKey: ['dashboard', 'consultant', consultantId, tab, dateRange],
+    queryFn: () => getConsultantData(consultantId, tab, dateRange),
+    staleTime: API_CONFIG.STALE_TIME,
+    cacheTime: API_CONFIG.CACHE_TIME,
+    retry: API_CONFIG.RETRY_COUNT,
+    retryDelay: API_CONFIG.RETRY_DELAY,
+    enabled: enabled && !!consultantId,
+    keepPreviousData: true
+  });
+};
+
+/**
+ * Hook to fetch metric trend data
+ * @param {string} level - 'trust', 'specialty', or 'consultant'
+ * @param {string} id - Entity ID (null for trust)
+ * @param {string} metricKey - Metric identifier
+ * @param {string} tab - 'outpatients' or 'theatres'
+ * @param {string} dateRange - Date range filter
+ * @param {boolean} enabled - Whether to enable the query (default: false)
+ * @returns {Object} React Query result with trend data
+ */
+export const useMetricTrend = (level, id, metricKey, tab, dateRange, enabled = false) => {
+  return useQuery({
+    queryKey: ['dashboard', 'trend', level, id, metricKey, tab, dateRange],
+    queryFn: () => getMetricTrend(level, id, metricKey, tab, dateRange),
+    staleTime: API_CONFIG.STALE_TIME,
+    cacheTime: API_CONFIG.CACHE_TIME,
+    retry: API_CONFIG.RETRY_COUNT,
+    retryDelay: API_CONFIG.RETRY_DELAY,
+    enabled: enabled && !!metricKey,
+    keepPreviousData: false // Don't keep previous data for trends
+  });
+};
+
+/**
+ * Universal dashboard data hook that fetches data based on view level
+ * @param {string} level - 'trust', 'specialty', or 'consultant'
+ * @param {string} id - Entity ID (null for trust)
+ * @param {string} tab - 'outpatients' or 'theatres'
+ * @param {string} dateRange - Date range filter
+ * @returns {Object} React Query result with appropriate data for the level
+ */
+export const useDashboardData = (level, id, tab, dateRange) => {
+  const trustQuery = useTrustData(tab, dateRange);
+  const specialtyQuery = useSpecialtyData(id, tab, dateRange, level === 'specialty');
+  const consultantQuery = useConsultantData(id, tab, dateRange, level === 'consultant');
+
+  // Return the appropriate query based on level
+  switch (level) {
+    case 'trust':
+      return trustQuery;
+    case 'specialty':
+      return specialtyQuery;
+    case 'consultant':
+      return consultantQuery;
+    default:
+      return trustQuery;
+  }
+};
+
+/**
+ * Hook to prefetch data for smoother navigation
+ * @returns {Object} Prefetch functions
+ */
+export const usePrefetchDashboard = () => {
+  const queryClient = useQueryClient();
+
+  const prefetchTrust = async (tab, dateRange) => {
+    await queryClient.prefetchQuery({
+      queryKey: ['dashboard', 'trust', tab, dateRange],
+      queryFn: () => getTrustData(tab, dateRange),
+      staleTime: API_CONFIG.STALE_TIME
+    });
+  };
+
+  const prefetchSpecialty = async (specialtyId, tab, dateRange) => {
+    await queryClient.prefetchQuery({
+      queryKey: ['dashboard', 'specialty', specialtyId, tab, dateRange],
+      queryFn: () => getSpecialtyData(specialtyId, tab, dateRange),
+      staleTime: API_CONFIG.STALE_TIME
+    });
+  };
+
+  const prefetchConsultant = async (consultantId, tab, dateRange) => {
+    await queryClient.prefetchQuery({
+      queryKey: ['dashboard', 'consultant', consultantId, tab, dateRange],
+      queryFn: () => getConsultantData(consultantId, tab, dateRange),
+      staleTime: API_CONFIG.STALE_TIME
+    });
+  };
+
+  return {
+    prefetchTrust,
+    prefetchSpecialty,
+    prefetchConsultant
+  };
+};
+
+/**
+ * Hook to invalidate and refetch dashboard data
+ * @returns {Object} Invalidate functions
+ */
+export const useInvalidateDashboard = () => {
+  const queryClient = useQueryClient();
+
+  const invalidateAll = () => {
+    queryClient.invalidateQueries(['dashboard']);
+  };
+
+  const invalidateTrust = () => {
+    queryClient.invalidateQueries(['dashboard', 'trust']);
+  };
+
+  const invalidateSpecialty = (specialtyId) => {
+    queryClient.invalidateQueries(['dashboard', 'specialty', specialtyId]);
+  };
+
+  const invalidateConsultant = (consultantId) => {
+    queryClient.invalidateQueries(['dashboard', 'consultant', consultantId]);
+  };
+
+  return {
+    invalidateAll,
+    invalidateTrust,
+    invalidateSpecialty,
+    invalidateConsultant
+  };
+};
+
+export default {
+  useTrustData,
+  useSpecialtyData,
+  useConsultantData,
+  useMetricTrend,
+  useDashboardData,
+  usePrefetchDashboard,
+  useInvalidateDashboard
+};
+
