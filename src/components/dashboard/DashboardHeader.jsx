@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Activity, Upload, TrendingUp } from 'lucide-react';
 import UserProfileDropdown from '../common/UserProfileDropdown';
+import TrustSwitcher from '../common/TrustSwitcher';
 import DateRangeFilter from './DateRangeFilter';
 import { TABS, TAB_LABELS } from '../../utils/constants';
 
@@ -82,8 +83,11 @@ const DashboardHeader = ({
             </Link>
           </nav>
 
-          {/* User Profile */}
-          <UserProfileDropdown />
+          {/* Trust Switcher and User Profile */}
+          <div className="flex items-center gap-3">
+            <TrustSwitcher />
+            <UserProfileDropdown />
+          </div>
         </div>
 
         {/* Bottom Row: Tab Navigation and Filters */}

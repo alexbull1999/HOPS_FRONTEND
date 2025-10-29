@@ -1,9 +1,10 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { logger } from '../../utils/logger';
 
 export default function ProtectedRoute({ children }) {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, needsTrustSelection } = useAuth();
+  const location = useLocation();
 
   // Show loading while checking MSAL authentication
   if (loading) {
@@ -23,6 +24,13 @@ export default function ProtectedRoute({ children }) {
   if (!isAuthenticated) {
     logger.log('Not authenticated - redirecting to login');
     return <Navigate to="/login" replace />;
+  }
+  
+  // Check if user needs to select a trust (multi-trust users)
+  // Don't redirect if already on trust-selector page
+  if (needsTrustSelection && location.pathname !== '/trust-selector') {
+    logger.log('User needs to select trust - redirecting to trust selector');
+    return <Navigate to="/trust-selector" replace />;
   }
   
   // Authenticated via MSAL - render protected content

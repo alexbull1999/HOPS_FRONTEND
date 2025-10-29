@@ -13,22 +13,30 @@ All endpoints require authentication via **httpOnly cookies** (Microsoft Entra I
 
 **Authentication Flow:**
 1. User authenticates via Microsoft Entra ID
-2. Backend validates the user's identity
-3. Backend determines user's **trust affiliation** (e.g., "Imperial College Healthcare NHS Trust")
-4. Backend stores both user identity AND trust context in session
-5. Backend sets httpOnly cookie with session token
-6. Frontend sends cookie with all subsequent requests
-7. Backend validates session and **extracts trust context from session**
+2. Backend validates the user's identity and retrieves user's trust memberships
+3. Backend stores user identity and list of trust memberships in session
+4. Backend sets httpOnly cookie with session token
+5. Frontend sends cookie with all subsequent requests
+6. **Frontend includes `trustId` query parameter in dashboard requests**
+7. **Backend validates that the user has access to the requested `trustId`**
+
+**Multi-Trust Support:**
+- Users can belong to **multiple trusts** (e.g., a consultant working across two hospital trusts)
+- Frontend stores the list of trust memberships from `/auth/set-token` response
+- Frontend includes `selectedTrustId` in all dashboard API calls
+- Backend validates the `trustId` against the user's memberships before returning data
 
 **Critical Security Requirement - Trust Isolation:**
-- 🔒 **Trust context MUST come from the authenticated session, NOT from request parameters**
-- Users should ONLY see data for their own trust
-- Backend MUST filter all queries by the authenticated user's trust
-- Example: If user belongs to "Imperial College Trust", all queries should automatically filter to Imperial College data only
+- 🔒 **Frontend sends `trustId` as a query parameter**
+- 🔒 **Backend MUST validate user has access to the requested `trustId`**
+- 🔒 **Backend MUST filter all queries by the validated `trustId`**
+- Return `403 Forbidden` if user attempts to access a trust they don't belong to
+- Example: User has access to Trust A and Trust B. If they request Trust C data → `403 Forbidden`
 
 **Error Handling:**
 - Return `401 Unauthorized` if session is invalid
-- Return `403 Forbidden` if user attempts to access data outside their trust (though this shouldn't be possible with proper filtering)
+- Return `403 Forbidden` if user doesn't have access to the requested trust
+- Return `400 Bad Request` if `trustId` parameter is missing
 - Frontend will automatically redirect to login page on 401
 
 ---
@@ -76,20 +84,23 @@ All endpoints require authentication via **httpOnly cookies** (Microsoft Entra I
 
 ### Request
 ```
-GET /api/dashboard/trust?tab={tab}&dateRange={dateRange}
+GET /api/dashboard/trust?trustId={trustId}&tab={tab}&dateRange={dateRange}
 ```
 
 ### Query Parameters
 
 | Parameter | Type | Required | Values | Description |
 |-----------|------|----------|--------|-------------|
+| `trustId` | string | Yes | UUID/String | Trust identifier |
 | `tab` | string | Yes | `outpatients`, `theatres` | Data category |
 | `dateRange` | string | Yes | `current`, `last3months`, `last6months`, `ytd` | Time period |
 
-**Note on Trust Context:**
-- ⚠️ **NO `trustId` parameter** - Trust is determined from the authenticated session
-- Backend must extract trust from session and filter all data accordingly
-- Example: `SELECT * FROM specialties WHERE trust_id = session.trust_id`
+**Trust Context & Security:**
+- ✅ **`trustId` is sent from frontend** as a query parameter
+- 🔒 **Backend MUST validate user has access to this trust**
+- Check user's memberships from session: Does `trustId` exist in user's trust list?
+- If user doesn't have access → Return `403 Forbidden`
+- Example: `SELECT * FROM specialties WHERE trust_id = :trustId AND :trustId IN user.trust_ids`
 
 ### Response Structure
 
@@ -181,8 +192,9 @@ When `tab=theatres`, replace the metrics with:
 ```
 
 ### Notes for Backend
-- **🔒 CRITICAL:** Filter all data by `trust_id` from authenticated session
-- Aggregate data across all specialties **for the authenticated user's trust only**
+- **🔒 CRITICAL:** Validate user has access to the requested `trustId`
+- **🔒 CRITICAL:** Filter all data by the validated `trustId`
+- Aggregate data across all specialties for the requested trust
 - Return specialties sorted alphabetically by name
 - `variance` = `((actual - target) / target) * 100`
 - `consultantCount` is the number of consultants in that specialty (within this trust)
@@ -190,13 +202,21 @@ When `tab=theatres`, replace the metrics with:
 ### Implementation Example (Pseudocode)
 ```python
 @app.get("/api/dashboard/trust")
-def get_trust_data(tab: str, dateRange: str, session: Session):
-    # Get trust from authenticated session
-    trust_id = session.user.trust_id
+def get_trust_data(trustId: str, tab: str, dateRange: str, session: Session):
+    # Validate trustId is provided
+    if not trustId:
+        return {"success": False, "error": {"code": "INVALID_PARAMETERS", "message": "trustId is required"}}
     
-    # Fetch data filtered by trust
+    # Get user's trust memberships from session
+    user_trust_ids = [m.trust_id for m in session.user.memberships]
+    
+    # Validate user has access to this trust
+    if trustId not in user_trust_ids:
+        return {"success": False, "error": {"code": "FORBIDDEN", "message": "Access denied to this trust"}}
+    
+    # Fetch data filtered by validated trustId
     specialties = db.query(Specialty).filter(
-        Specialty.trust_id == trust_id
+        Specialty.trust_id == trustId
     ).all()
     
     # Return filtered data
@@ -212,7 +232,7 @@ def get_trust_data(tab: str, dateRange: str, session: Session):
 
 ### Request
 ```
-GET /api/dashboard/specialty/{specialtyId}?tab={tab}&dateRange={dateRange}
+GET /api/dashboard/specialty/{specialtyId}?trustId={trustId}&tab={tab}&dateRange={dateRange}
 ```
 
 ### Path Parameters
@@ -222,7 +242,12 @@ GET /api/dashboard/specialty/{specialtyId}?tab={tab}&dateRange={dateRange}
 | `specialtyId` | string | Unique specialty identifier (e.g., "ophthalmology") |
 
 ### Query Parameters
-Same as Trust endpoint: `tab` and `dateRange`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `trustId` | string | Yes | Trust identifier |
+| `tab` | string | Yes | `outpatients` or `theatres` |
+| `dateRange` | string | Yes | Time period |
 
 ### Response Structure
 
@@ -254,8 +279,10 @@ Same as Trust endpoint: `tab` and `dateRange`
 ```
 
 ### Notes for Backend
-- **🔒 CRITICAL:** Verify specialty belongs to authenticated user's trust
-- Return `404 NOT_FOUND` if specialty doesn't exist or doesn't belong to user's trust
+- **🔒 CRITICAL:** Validate user has access to the requested `trustId`
+- **🔒 CRITICAL:** Verify specialty belongs to the validated trust
+- Return `403 FORBIDDEN` if user doesn't have access to the trust
+- Return `404 NOT_FOUND` if specialty doesn't exist or doesn't belong to the trust
 - Return all consultants within the specialty (filtered by trust)
 - Consultants should be sorted alphabetically by name
 - Specialty metrics should be aggregated from consultant data
@@ -263,13 +290,16 @@ Same as Trust endpoint: `tab` and `dateRange`
 ### Security Check Example (Pseudocode)
 ```python
 @app.get("/api/dashboard/specialty/{specialty_id}")
-def get_specialty_data(specialty_id: str, session: Session):
-    trust_id = session.user.trust_id
+def get_specialty_data(specialty_id: str, trustId: str, session: Session):
+    # Validate user has access to this trust
+    user_trust_ids = [m.trust_id for m in session.user.memberships]
+    if trustId not in user_trust_ids:
+        return {"success": False, "error": {"code": "FORBIDDEN", "message": "Access denied"}}
     
     # Verify specialty belongs to this trust
     specialty = db.query(Specialty).filter(
         Specialty.id == specialty_id,
-        Specialty.trust_id == trust_id  # Security check
+        Specialty.trust_id == trustId  # Security check
     ).first()
     
     if not specialty:
@@ -284,7 +314,7 @@ def get_specialty_data(specialty_id: str, session: Session):
 
 ### Request
 ```
-GET /api/dashboard/consultant/{consultantId}?tab={tab}&dateRange={dateRange}
+GET /api/dashboard/consultant/{consultantId}?trustId={trustId}&tab={tab}&dateRange={dateRange}
 ```
 
 ### Path Parameters
@@ -294,7 +324,12 @@ GET /api/dashboard/consultant/{consultantId}?tab={tab}&dateRange={dateRange}
 | `consultantId` | string | Unique consultant identifier |
 
 ### Query Parameters
-Same as previous endpoints: `tab` and `dateRange`
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `trustId` | string | Yes | Trust identifier |
+| `tab` | string | Yes | `outpatients` or `theatres` |
+| `dateRange` | string | Yes | Time period |
 
 ### Response Structure
 
@@ -329,21 +364,26 @@ Same as previous endpoints: `tab` and `dateRange`
 ```
 
 ### Notes for Backend
-- **🔒 CRITICAL:** Verify consultant belongs to authenticated user's trust
-- Return `404 NOT_FOUND` if consultant doesn't exist or doesn't belong to user's trust
+- **🔒 CRITICAL:** Validate user has access to the requested `trustId`
+- **🔒 CRITICAL:** Verify consultant belongs to the validated trust
+- Return `403 FORBIDDEN` if user doesn't have access to the trust
+- Return `404 NOT_FOUND` if consultant doesn't exist or doesn't belong to the trust
 - Job plan data comes from uploaded job planning files
 - If job plan data is not available, return `null` for `jobPlan` field
 
 ### Security Check Example (Pseudocode)
 ```python
 @app.get("/api/dashboard/consultant/{consultant_id}")
-def get_consultant_data(consultant_id: str, session: Session):
-    trust_id = session.user.trust_id
+def get_consultant_data(consultant_id: str, trustId: str, session: Session):
+    # Validate user has access to this trust
+    user_trust_ids = [m.trust_id for m in session.user.memberships]
+    if trustId not in user_trust_ids:
+        return {"success": False, "error": {"code": "FORBIDDEN", "message": "Access denied"}}
     
     # Verify consultant belongs to this trust
     consultant = db.query(Consultant).filter(
         Consultant.id == consultant_id,
-        Consultant.trust_id == trust_id  # Security check
+        Consultant.trust_id == trustId  # Security check
     ).first()
     
     if not consultant:
@@ -358,13 +398,14 @@ def get_consultant_data(consultant_id: str, session: Session):
 
 ### Request
 ```
-GET /api/dashboard/trend?level={level}&id={id}&metric={metric}&tab={tab}&dateRange={dateRange}
+GET /api/dashboard/trend?trustId={trustId}&level={level}&id={id}&metric={metric}&tab={tab}&dateRange={dateRange}
 ```
 
 ### Query Parameters
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
+| `trustId` | string | Yes | Trust identifier |
 | `level` | string | Yes | `trust`, `specialty`, `consultant` |
 | `id` | string | No | Entity ID (omit for trust level) |
 | `metric` | string | Yes | Metric key (e.g., `clinicsDone`, `dnaRate`) |
@@ -406,6 +447,8 @@ GET /api/dashboard/trend?level={level}&id={id}&metric={metric}&tab={tab}&dateRan
 ```
 
 ### Notes for Backend
+- **🔒 CRITICAL:** Validate user has access to the requested `trustId`
+- **🔒 CRITICAL:** Ensure all entities (specialty/consultant) belong to the validated trust
 - `trendData` should contain monthly data points
 - Number of data points depends on `dateRange`:
   - `last3months`: 3 months
@@ -548,9 +591,12 @@ If data hasn't been uploaded for a date range:
 ### Authentication & Security
 - [ ] Verify authentication with valid session
 - [ ] Verify 401 response with invalid/missing session
-- [ ] **🔒 Verify trust isolation:** User from Trust A cannot see Trust B's data
+- [ ] **🔒 Verify trust isolation:** User with access to Trust A cannot access Trust B's data
+- [ ] **🔒 Test with valid trustId that user doesn't have access to** (should return 403)
 - [ ] **🔒 Test with specialty/consultant IDs from different trusts** (should return 404)
-- [ ] Verify session contains trust context after login
+- [ ] **🔒 Test multi-trust user:** Can access data for Trust A and Trust B, but not Trust C
+- [ ] Verify 400 response when `trustId` parameter is missing
+- [ ] Verify session contains user's trust memberships after login
 
 ### Functionality
 - [ ] Test all endpoints with both `outpatients` and `theatres` tabs
@@ -570,20 +616,26 @@ If data hasn't been uploaded for a date range:
 ## Example Frontend Usage
 
 ```javascript
+// Get selected trust from context
+const { selectedTrustId } = useAuth();
+
 // Trust level
-const response = await fetch('/api/dashboard/trust?tab=outpatients&dateRange=current', {
-  credentials: 'include' // Important: sends cookies
-});
+const response = await fetch(
+  `/api/dashboard/trust?trustId=${selectedTrustId}&tab=outpatients&dateRange=current`,
+  { credentials: 'include' } // Important: sends cookies
+);
 
 // Specialty level
-const response = await fetch('/api/dashboard/specialty/ophthalmology?tab=theatres&dateRange=last6months', {
-  credentials: 'include'
-});
+const response = await fetch(
+  `/api/dashboard/specialty/ophthalmology?trustId=${selectedTrustId}&tab=theatres&dateRange=last6months`,
+  { credentials: 'include' }
+);
 
 // Consultant level
-const response = await fetch('/api/dashboard/consultant/oph-cons-1?tab=outpatients&dateRange=ytd', {
-  credentials: 'include'
-});
+const response = await fetch(
+  `/api/dashboard/consultant/oph-cons-1?trustId=${selectedTrustId}&tab=outpatients&dateRange=ytd`,
+  { credentials: 'include' }
+);
 ```
 
 ---
@@ -594,18 +646,24 @@ Contact: Alex Bull (Frontend Developer)
 
 **Next Steps:**
 1. Review this specification
-2. **Confirm authentication flow captures trust context** (user's trust affiliation)
-3. Confirm data source availability (job planning, EPR data)
-4. Implement endpoints in order: Trust → Specialty → Consultant → Trend
-5. **Ensure all database queries filter by trust_id from session**
-6. Provide test environment URL for frontend integration
-7. Schedule integration testing session (test with multiple trust accounts)
+2. **Confirm authentication flow captures user's trust memberships** (list of trusts user has access to)
+3. **Update `/auth/set-token` to return `memberships` array** in user object
+4. Confirm data source availability (job planning, EPR data)
+5. Implement endpoints in order: Trust → Specialty → Consultant → Trend
+6. **Ensure all endpoints:**
+   - Accept `trustId` as query parameter
+   - Validate user has access to the `trustId`
+   - Filter all database queries by the validated `trustId`
+7. Provide test environment URL for frontend integration
+8. **Create test accounts with multiple trust memberships** for testing
+9. Schedule integration testing session
 
 **Critical Implementation Questions to Confirm:**
-- How is trust affiliation determined during Microsoft Entra ID login?
-- Is trust stored in the session/JWT token?
+- How is trust membership determined during Microsoft Entra ID login?
+- Are user trust memberships stored in the database or derived from Entra ID?
 - Are specialty/consultant IDs globally unique or scoped per trust?
-- How are trust boundaries enforced in the database?
+- How are trust boundaries enforced in the database schema?
+- Can users have different roles across different trusts?
 
 ---
 
@@ -614,5 +672,6 @@ Contact: Alex Bull (Frontend Developer)
 | Date | Version | Changes |
 |------|---------|---------|
 | Oct 2025 | 1.0 | Initial specification |
+| Oct 2025 | 2.0 | **Major Update:** Added multi-trust support. All endpoints now accept `trustId` parameter. Backend validates user access to requested trust. |
 
 

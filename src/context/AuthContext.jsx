@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { MsalProvider } from '@azure/msal-react';
 import { msalInstance, loginRequest, getActiveAccount, getAccessToken, logout as msalLogout, getCurrentUser } from '../services/auth';
 import { EventType } from '@azure/msal-browser';
@@ -12,6 +12,17 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null); // Backend user data from /auth/me
   const [loading, setLoading] = useState(true); // Start as true, will verify on mount
   const [error, setError] = useState(null);
+  
+  // Trust management
+  const [memberships, setMemberships] = useState(() => {
+    // Load from localStorage on init
+    const stored = localStorage.getItem('user_memberships');
+    return stored ? JSON.parse(stored) : [];
+  });
+  const [selectedTrustId, setSelectedTrustId] = useState(() => {
+    // Load from localStorage on init
+    return localStorage.getItem('selected_trust_id') || null;
+  });
 
   useEffect(() => {
     logger.log('AuthContext initialized');
@@ -144,6 +155,12 @@ export function AuthProvider({ children }) {
       await msalLogout();
       msalLoggedOut = true;
       logger.log('✓ MSAL logout complete');
+      
+      // Clear trust selection
+      setMemberships([]);
+      setSelectedTrustId(null);
+      localStorage.removeItem('user_memberships');
+      localStorage.removeItem('selected_trust_id');
     } catch (e) {
       logger.errorProd('Logout error', e);
       
@@ -159,6 +176,10 @@ export function AuthProvider({ children }) {
         logger.warn('Cookie cleared but MSAL logout failed - continuing anyway');
         setAccount(null);
         setUser(null);
+        setMemberships([]);
+        setSelectedTrustId(null);
+        localStorage.removeItem('user_memberships');
+        localStorage.removeItem('selected_trust_id');
         setLoading(false);
       }
     }
@@ -174,6 +195,51 @@ export function AuthProvider({ children }) {
     }
   };
 
+  // Update memberships when user data changes
+  useEffect(() => {
+    if (user?.memberships) {
+      setMemberships(user.memberships);
+      localStorage.setItem('user_memberships', JSON.stringify(user.memberships));
+      
+      // Auto-select trust if:
+      // 1. No trust currently selected, AND
+      // 2. User has exactly one membership
+      if (!selectedTrustId && user.memberships.length === 1) {
+        const trustId = user.memberships[0].trust_id;
+        logger.log('Auto-selecting single trust:', trustId);
+        setSelectedTrustId(trustId);
+        localStorage.setItem('selected_trust_id', trustId);
+      }
+      
+      // Clear selected trust if it's no longer in memberships
+      if (selectedTrustId && !user.memberships.find(m => m.trust_id === selectedTrustId)) {
+        logger.warn('Selected trust no longer in memberships, clearing');
+        setSelectedTrustId(null);
+        localStorage.removeItem('selected_trust_id');
+      }
+    }
+  }, [user, selectedTrustId]);
+
+  // Function to select a trust
+  const selectTrust = useCallback((trustId) => {
+    const membership = memberships.find(m => m.trust_id === trustId);
+    if (!membership) {
+      logger.error('Attempted to select invalid trust:', trustId);
+      return false;
+    }
+    
+    logger.log('Trust selected:', membership.trust_name);
+    setSelectedTrustId(trustId);
+    localStorage.setItem('selected_trust_id', trustId);
+    return true;
+  }, [memberships]);
+
+  // Get selected trust membership object
+  const selectedTrust = useMemo(() => {
+    if (!selectedTrustId) return null;
+    return memberships.find(m => m.trust_id === selectedTrustId) || null;
+  }, [selectedTrustId, memberships]);
+
   const value = useMemo(() => ({
     account,
     user, // Backend user data (email, name, role, trust, etc.)
@@ -184,7 +250,14 @@ export function AuthProvider({ children }) {
     logout,
     getToken,
     setUser, // Allow updating user data (e.g., after token exchange in AuthCallback)
-  }), [account, user, loading, error]);
+    
+    // Trust management
+    memberships, // Array of trust memberships
+    selectedTrustId, // Currently selected trust ID
+    selectedTrust, // Full membership object for selected trust
+    selectTrust, // Function to select a trust
+    needsTrustSelection: !!user && memberships.length > 1 && !selectedTrustId, // True if user needs to pick a trust
+  }), [account, user, loading, error, memberships, selectedTrustId, selectedTrust, selectTrust]);
 
   return (
     <MsalProvider instance={msalInstance}>

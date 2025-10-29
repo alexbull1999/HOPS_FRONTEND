@@ -8,16 +8,21 @@ import { logger } from '../utils/logger';
 
 /**
  * Get trust-level dashboard data
+ * @param {string} trustId - Trust identifier
  * @param {string} tab - 'outpatients' or 'theatres'
  * @param {string} dateRange - 'current', 'last3months', 'last6months', 'ytd'
  * @returns {Promise<Object>} Trust data with specialties
  */
-export const getTrustData = async (tab, dateRange) => {
+export const getTrustData = async (trustId, tab, dateRange) => {
   try {
-    logger.log(`Fetching trust data: tab=${tab}, dateRange=${dateRange}`);
+    if (!trustId) {
+      throw new Error('Trust ID is required');
+    }
+    
+    logger.log(`Fetching trust data: trustId=${trustId}, tab=${tab}, dateRange=${dateRange}`);
     
     const response = await api.get('/api/dashboard/trust', {
-      params: { tab, dateRange }
+      params: { trustId, tab, dateRange }
     });
     
     if (!response.data.success) {
@@ -34,17 +39,22 @@ export const getTrustData = async (tab, dateRange) => {
 
 /**
  * Get specialty-level dashboard data
+ * @param {string} trustId - Trust identifier
  * @param {string} specialtyId - Specialty identifier
  * @param {string} tab - 'outpatients' or 'theatres'
  * @param {string} dateRange - 'current', 'last3months', 'last6months', 'ytd'
  * @returns {Promise<Object>} Specialty data with consultants
  */
-export const getSpecialtyData = async (specialtyId, tab, dateRange) => {
+export const getSpecialtyData = async (trustId, specialtyId, tab, dateRange) => {
   try {
-    logger.log(`Fetching specialty data: id=${specialtyId}, tab=${tab}, dateRange=${dateRange}`);
+    if (!trustId) {
+      throw new Error('Trust ID is required');
+    }
+    
+    logger.log(`Fetching specialty data: trustId=${trustId}, id=${specialtyId}, tab=${tab}, dateRange=${dateRange}`);
     
     const response = await api.get(`/api/dashboard/specialty/${specialtyId}`, {
-      params: { tab, dateRange }
+      params: { trustId, tab, dateRange }
     });
     
     if (!response.data.success) {
@@ -61,17 +71,22 @@ export const getSpecialtyData = async (specialtyId, tab, dateRange) => {
 
 /**
  * Get consultant-level dashboard data
+ * @param {string} trustId - Trust identifier
  * @param {string} consultantId - Consultant identifier
  * @param {string} tab - 'outpatients' or 'theatres'
  * @param {string} dateRange - 'current', 'last3months', 'last6months', 'ytd'
  * @returns {Promise<Object>} Consultant data with metrics and job plan
  */
-export const getConsultantData = async (consultantId, tab, dateRange) => {
+export const getConsultantData = async (trustId, consultantId, tab, dateRange) => {
   try {
-    logger.log(`Fetching consultant data: id=${consultantId}, tab=${tab}, dateRange=${dateRange}`);
+    if (!trustId) {
+      throw new Error('Trust ID is required');
+    }
+    
+    logger.log(`Fetching consultant data: trustId=${trustId}, id=${consultantId}, tab=${tab}, dateRange=${dateRange}`);
     
     const response = await api.get(`/api/dashboard/consultant/${consultantId}`, {
-      params: { tab, dateRange }
+      params: { trustId, tab, dateRange }
     });
     
     if (!response.data.success) {
@@ -88,6 +103,7 @@ export const getConsultantData = async (consultantId, tab, dateRange) => {
 
 /**
  * Get metric trend data for charts
+ * @param {string} trustId - Trust identifier
  * @param {string} level - 'trust', 'specialty', or 'consultant'
  * @param {string} id - Entity ID (null for trust level)
  * @param {string} metricKey - Metric identifier
@@ -95,11 +111,15 @@ export const getConsultantData = async (consultantId, tab, dateRange) => {
  * @param {string} dateRange - 'current', 'last3months', 'last6months', 'ytd'
  * @returns {Promise<Object>} Trend data with time series
  */
-export const getMetricTrend = async (level, id, metricKey, tab, dateRange) => {
+export const getMetricTrend = async (trustId, level, id, metricKey, tab, dateRange) => {
   try {
-    logger.log(`Fetching metric trend: level=${level}, id=${id}, metric=${metricKey}, tab=${tab}, dateRange=${dateRange}`);
+    if (!trustId) {
+      throw new Error('Trust ID is required');
+    }
     
-    const params = { level, metric: metricKey, tab, dateRange };
+    logger.log(`Fetching metric trend: trustId=${trustId}, level=${level}, id=${id}, metric=${metricKey}, tab=${tab}, dateRange=${dateRange}`);
+    
+    const params = { trustId, level, metric: metricKey, tab, dateRange };
     if (id) {
       params.id = id;
     }
@@ -120,20 +140,21 @@ export const getMetricTrend = async (level, id, metricKey, tab, dateRange) => {
 
 /**
  * Get dashboard data based on view level (convenience function)
+ * @param {string} trustId - Trust identifier
  * @param {string} level - 'trust', 'specialty', or 'consultant'
  * @param {string} id - Entity ID (null for trust level)
  * @param {string} tab - 'outpatients' or 'theatres'
  * @param {string} dateRange - Date range
  * @returns {Promise<Object>} Dashboard data for the specified level
  */
-export const getDashboardData = async (level, id, tab, dateRange) => {
+export const getDashboardData = async (trustId, level, id, tab, dateRange) => {
   switch (level) {
     case 'trust':
-      return getTrustData(tab, dateRange);
+      return getTrustData(trustId, tab, dateRange);
     case 'specialty':
-      return getSpecialtyData(id, tab, dateRange);
+      return getSpecialtyData(trustId, id, tab, dateRange);
     case 'consultant':
-      return getConsultantData(id, tab, dateRange);
+      return getConsultantData(trustId, id, tab, dateRange);
     default:
       throw new Error(`Invalid view level: ${level}`);
   }
@@ -141,15 +162,16 @@ export const getDashboardData = async (level, id, tab, dateRange) => {
 
 /**
  * Prefetch data for smoother navigation
+ * @param {string} trustId - Trust identifier
  * @param {string} level - View level to prefetch
  * @param {string} id - Entity ID
  * @param {string} tab - Tab
  * @param {string} dateRange - Date range
  */
-export const prefetchDashboardData = async (level, id, tab, dateRange) => {
+export const prefetchDashboardData = async (trustId, level, id, tab, dateRange) => {
   try {
     // Fire request but don't wait for it
-    getDashboardData(level, id, tab, dateRange).catch(() => {
+    getDashboardData(trustId, level, id, tab, dateRange).catch(() => {
       // Silently fail prefetch
       logger.log('Prefetch failed, but that\'s okay');
     });

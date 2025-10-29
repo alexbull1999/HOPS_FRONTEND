@@ -10,6 +10,7 @@ import AboutPage from './pages/About';
 import PricingPage from './pages/Pricing';
 import Login from './pages/Login';
 import AuthCallback from './pages/AuthCallback';
+import TrustSelector from './pages/TrustSelector';
 import Dashboard from './pages/Dashboard';
 import Forecasting from './pages/Forecasting';
 import Account from './pages/Account';
@@ -29,6 +30,14 @@ function App() {
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/login" element={<Login />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route
+            path="/trust-selector"
+            element={
+              <ProtectedRoute>
+                <TrustSelector />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/dashboard"
             element={

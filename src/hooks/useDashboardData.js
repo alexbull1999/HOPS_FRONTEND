@@ -10,6 +10,7 @@ import {
   getMetricTrend 
 } from '../services/dashboard';
 import { API_CONFIG } from '../utils/constants';
+import { useAuth } from '../context/AuthContext';
 
 /**
  * Hook to fetch trust-level data
@@ -18,13 +19,16 @@ import { API_CONFIG } from '../utils/constants';
  * @returns {Object} React Query result with data, loading, error states
  */
 export const useTrustData = (tab, dateRange) => {
+  const { selectedTrustId } = useAuth();
+  
   return useQuery({
-    queryKey: ['dashboard', 'trust', tab, dateRange],
-    queryFn: () => getTrustData(tab, dateRange),
+    queryKey: ['dashboard', 'trust', selectedTrustId, tab, dateRange],
+    queryFn: () => getTrustData(selectedTrustId, tab, dateRange),
     staleTime: API_CONFIG.STALE_TIME,
     cacheTime: API_CONFIG.CACHE_TIME,
     retry: API_CONFIG.RETRY_COUNT,
     retryDelay: API_CONFIG.RETRY_DELAY,
+    enabled: !!selectedTrustId,
     // Keep previous data while fetching new data (for smooth transitions)
     keepPreviousData: true
   });
@@ -39,14 +43,16 @@ export const useTrustData = (tab, dateRange) => {
  * @returns {Object} React Query result with data, loading, error states
  */
 export const useSpecialtyData = (specialtyId, tab, dateRange, enabled = true) => {
+  const { selectedTrustId } = useAuth();
+  
   return useQuery({
-    queryKey: ['dashboard', 'specialty', specialtyId, tab, dateRange],
-    queryFn: () => getSpecialtyData(specialtyId, tab, dateRange),
+    queryKey: ['dashboard', 'specialty', selectedTrustId, specialtyId, tab, dateRange],
+    queryFn: () => getSpecialtyData(selectedTrustId, specialtyId, tab, dateRange),
     staleTime: API_CONFIG.STALE_TIME,
     cacheTime: API_CONFIG.CACHE_TIME,
     retry: API_CONFIG.RETRY_COUNT,
     retryDelay: API_CONFIG.RETRY_DELAY,
-    enabled: enabled && !!specialtyId,
+    enabled: enabled && !!specialtyId && !!selectedTrustId,
     keepPreviousData: true
   });
 };
@@ -60,14 +66,16 @@ export const useSpecialtyData = (specialtyId, tab, dateRange, enabled = true) =>
  * @returns {Object} React Query result with data, loading, error states
  */
 export const useConsultantData = (consultantId, tab, dateRange, enabled = true) => {
+  const { selectedTrustId } = useAuth();
+  
   return useQuery({
-    queryKey: ['dashboard', 'consultant', consultantId, tab, dateRange],
-    queryFn: () => getConsultantData(consultantId, tab, dateRange),
+    queryKey: ['dashboard', 'consultant', selectedTrustId, consultantId, tab, dateRange],
+    queryFn: () => getConsultantData(selectedTrustId, consultantId, tab, dateRange),
     staleTime: API_CONFIG.STALE_TIME,
     cacheTime: API_CONFIG.CACHE_TIME,
     retry: API_CONFIG.RETRY_COUNT,
     retryDelay: API_CONFIG.RETRY_DELAY,
-    enabled: enabled && !!consultantId,
+    enabled: enabled && !!consultantId && !!selectedTrustId,
     keepPreviousData: true
   });
 };
@@ -83,14 +91,16 @@ export const useConsultantData = (consultantId, tab, dateRange, enabled = true) 
  * @returns {Object} React Query result with trend data
  */
 export const useMetricTrend = (level, id, metricKey, tab, dateRange, enabled = false) => {
+  const { selectedTrustId } = useAuth();
+  
   return useQuery({
-    queryKey: ['dashboard', 'trend', level, id, metricKey, tab, dateRange],
-    queryFn: () => getMetricTrend(level, id, metricKey, tab, dateRange),
+    queryKey: ['dashboard', 'trend', selectedTrustId, level, id, metricKey, tab, dateRange],
+    queryFn: () => getMetricTrend(selectedTrustId, level, id, metricKey, tab, dateRange),
     staleTime: API_CONFIG.STALE_TIME,
     cacheTime: API_CONFIG.CACHE_TIME,
     retry: API_CONFIG.RETRY_COUNT,
     retryDelay: API_CONFIG.RETRY_DELAY,
-    enabled: enabled && !!metricKey,
+    enabled: enabled && !!metricKey && !!selectedTrustId,
     keepPreviousData: false // Don't keep previous data for trends
   });
 };
@@ -127,27 +137,34 @@ export const useDashboardData = (level, id, tab, dateRange) => {
  */
 export const usePrefetchDashboard = () => {
   const queryClient = useQueryClient();
+  const { selectedTrustId } = useAuth();
 
   const prefetchTrust = async (tab, dateRange) => {
+    if (!selectedTrustId) return;
+    
     await queryClient.prefetchQuery({
-      queryKey: ['dashboard', 'trust', tab, dateRange],
-      queryFn: () => getTrustData(tab, dateRange),
+      queryKey: ['dashboard', 'trust', selectedTrustId, tab, dateRange],
+      queryFn: () => getTrustData(selectedTrustId, tab, dateRange),
       staleTime: API_CONFIG.STALE_TIME
     });
   };
 
   const prefetchSpecialty = async (specialtyId, tab, dateRange) => {
+    if (!selectedTrustId) return;
+    
     await queryClient.prefetchQuery({
-      queryKey: ['dashboard', 'specialty', specialtyId, tab, dateRange],
-      queryFn: () => getSpecialtyData(specialtyId, tab, dateRange),
+      queryKey: ['dashboard', 'specialty', selectedTrustId, specialtyId, tab, dateRange],
+      queryFn: () => getSpecialtyData(selectedTrustId, specialtyId, tab, dateRange),
       staleTime: API_CONFIG.STALE_TIME
     });
   };
 
   const prefetchConsultant = async (consultantId, tab, dateRange) => {
+    if (!selectedTrustId) return;
+    
     await queryClient.prefetchQuery({
-      queryKey: ['dashboard', 'consultant', consultantId, tab, dateRange],
-      queryFn: () => getConsultantData(consultantId, tab, dateRange),
+      queryKey: ['dashboard', 'consultant', selectedTrustId, consultantId, tab, dateRange],
+      queryFn: () => getConsultantData(selectedTrustId, consultantId, tab, dateRange),
       staleTime: API_CONFIG.STALE_TIME
     });
   };
@@ -161,25 +178,30 @@ export const usePrefetchDashboard = () => {
 
 /**
  * Hook to invalidate and refetch dashboard data
+ * Useful when switching trusts or after data updates
  * @returns {Object} Invalidate functions
  */
 export const useInvalidateDashboard = () => {
   const queryClient = useQueryClient();
+  const { selectedTrustId } = useAuth();
 
   const invalidateAll = () => {
     queryClient.invalidateQueries(['dashboard']);
   };
 
   const invalidateTrust = () => {
-    queryClient.invalidateQueries(['dashboard', 'trust']);
+    if (!selectedTrustId) return;
+    queryClient.invalidateQueries(['dashboard', 'trust', selectedTrustId]);
   };
 
   const invalidateSpecialty = (specialtyId) => {
-    queryClient.invalidateQueries(['dashboard', 'specialty', specialtyId]);
+    if (!selectedTrustId) return;
+    queryClient.invalidateQueries(['dashboard', 'specialty', selectedTrustId, specialtyId]);
   };
 
   const invalidateConsultant = (consultantId) => {
-    queryClient.invalidateQueries(['dashboard', 'consultant', consultantId]);
+    if (!selectedTrustId) return;
+    queryClient.invalidateQueries(['dashboard', 'consultant', selectedTrustId, consultantId]);
   };
 
   return {
