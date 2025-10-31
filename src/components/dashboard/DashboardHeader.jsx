@@ -90,38 +90,42 @@ const DashboardHeader = ({
           </div>
         </div>
 
-        {/* Bottom Row: Tab Navigation and Filters */}
-        <div className="flex items-center justify-between py-3">
-          {/* Tab Navigation */}
-          <div className="flex bg-gray-100 rounded-lg p-1">
-            <button
-              onClick={() => onTabChange(TABS.OUTPATIENTS)}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                activeTab === TABS.OUTPATIENTS
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              {TAB_LABELS[TABS.OUTPATIENTS]}
-            </button>
-            <button
-              onClick={() => onTabChange(TABS.THEATRES)}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                activeTab === TABS.THEATRES
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              {TAB_LABELS[TABS.THEATRES]}
-            </button>
-          </div>
+        {/* Bottom Row: Tab Navigation and Filters (only show if activeTab is provided) */}
+        {activeTab && onTabChange && (
+          <div className="flex items-center justify-between py-3">
+            {/* Tab Navigation */}
+            <div className="flex bg-gray-100 rounded-lg p-1">
+              <button
+                onClick={() => onTabChange(TABS.OUTPATIENTS)}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                  activeTab === TABS.OUTPATIENTS
+                    ? 'bg-white text-gray-900 shadow-sm'
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                {TAB_LABELS[TABS.OUTPATIENTS]}
+              </button>
+              <button
+                onClick={() => onTabChange(TABS.THEATRES)}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                  activeTab === TABS.THEATRES
+                    ? 'bg-white text-gray-900 shadow-sm'
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                {TAB_LABELS[TABS.THEATRES]}
+              </button>
+            </div>
 
-          {/* Date Range Filter */}
-          <DateRangeFilter 
-            value={dateRange} 
-            onChange={onDateRangeChange}
-          />
-        </div>
+            {/* Date Range Filter */}
+            {dateRange && onDateRangeChange && (
+              <DateRangeFilter 
+                value={dateRange} 
+                onChange={onDateRangeChange}
+              />
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
