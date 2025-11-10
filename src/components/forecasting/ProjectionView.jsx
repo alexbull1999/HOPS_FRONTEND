@@ -1,5 +1,5 @@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { useProjections, useTimelineData } from '../../hooks/useForecastData';
+import { useProjections } from '../../hooks/useForecastData';
 import LoadingSpinner from '../common/LoadingSpinner';
 import ErrorMessage from '../common/ErrorMessage';
 import { generateTimelineData } from '../../utils/projectionCalculations';

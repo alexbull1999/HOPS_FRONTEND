@@ -33,32 +33,26 @@ const ScenarioEditor = ({
       setEditedScenario({ ...scenario });
     } else if (baselineData) {
       // Initialize with baseline specialties
-      initializeGrowthRates();
+      const specialties = baselineData[editedScenario.serviceType]?.specialties || [];
+      const growthRates = {
+        overall: 5,
+        specialties: {}
+      };
+
+      specialties.forEach(specialty => {
+        if (editedScenario.serviceType === 'outpatients') {
+          growthRates.specialties[specialty.id] = {
+            first: { consultant: 5, nonConsultant: 5 },
+            followUp: { consultant: 5, nonConsultant: 5 }
+          };
+        } else {
+          growthRates.specialties[specialty.id] = 5;
+        }
+      });
+
+      setEditedScenario(prev => ({ ...prev, growthRates }));
     }
-  }, [scenario, baselineData]);
-
-  const initializeGrowthRates = () => {
-    if (!baselineData) return;
-
-    const specialties = baselineData[editedScenario.serviceType]?.specialties || [];
-    const growthRates = {
-      overall: 5,
-      specialties: {}
-    };
-
-    specialties.forEach(specialty => {
-      if (editedScenario.serviceType === 'outpatients') {
-        growthRates.specialties[specialty.id] = {
-          first: { consultant: 5, nonConsultant: 5 },
-          followUp: { consultant: 5, nonConsultant: 5 }
-        };
-      } else {
-        growthRates.specialties[specialty.id] = 5;
-      }
-    });
-
-    setEditedScenario(prev => ({ ...prev, growthRates }));
-  };
+  }, [scenario, baselineData, editedScenario.serviceType]);
 
   const validate = () => {
     const newErrors = {};
