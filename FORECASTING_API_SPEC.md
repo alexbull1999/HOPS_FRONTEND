@@ -527,7 +527,7 @@ Common error codes:
 5. `DELETE /api/forecasting/scenarios/{scenarioId}`
 
 ### Phase 2
-6. `GET /api/forecasting/projections/{scenarioId}` - Or do calculations client-side
+6. `GET /api/forecasting/projections/{scenarioId}` 
 7. `POST /api/forecasting/scenarios/{scenarioId}/duplicate`
 
 ### Phase 3

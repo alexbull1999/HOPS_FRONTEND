@@ -423,33 +423,6 @@ See `FORECASTING_API_SPEC.md` for complete API documentation.
 - [ ] Cost estimates (structure ready, awaiting backend)
 - [ ] Bulk scenario operations (infrastructure in place)
 
----
-
-## Files Created
-
-```
-src/
-├── services/
-│   └── forecasting.js                    ✅ Complete
-├── hooks/
-│   └── useForecastData.js               ✅ Complete
-├── utils/
-│   └── projectionCalculations.js        ✅ Complete
-├── components/
-│   └── forecasting/
-│       ├── ScenarioCard.jsx             ✅ Complete
-│       ├── ScenarioEditor.jsx           ✅ Complete
-│       ├── ProjectionView.jsx           ✅ Complete
-│       └── ComparisonView.jsx           ✅ Complete
-└── pages/
-    └── Forecasting.jsx                   ✅ Complete (updated from placeholder)
-
-docs/
-└── FORECASTING_API_SPEC.md              ✅ Complete
-```
-
-**Total Lines of Code:** ~2,800  
-**Total Files:** 8
 
 ---
 
