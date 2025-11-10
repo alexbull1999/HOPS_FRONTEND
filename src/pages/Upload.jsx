@@ -1,6 +1,6 @@
 import { ArrowLeft, Upload as UploadIcon, HelpCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import Navigation from '../components/marketing/Navigation';
+import DashboardHeader from '../components/dashboard/DashboardHeader';
 import UploadWizard from '../components/upload/UploadWizard';
 
 /**
@@ -13,30 +13,31 @@ export default function Upload() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navigation />
+      {/* Main Navigation Header (no tabs for upload page) */}
+      <DashboardHeader />
       
       {/* Page header */}
-      <div className="pt-24 pb-8 bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-6 py-6">
           {/* Back button */}
           <button
             onClick={() => navigate('/dashboard')}
-            className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-4 transition-colors"
+            className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4 transition-colors text-sm font-medium"
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft size={18} />
             <span>Back to Dashboard</span>
           </button>
 
           {/* Title and description */}
           <div className="flex items-start justify-between">
             <div className="flex-1">
-              <div className="flex items-center space-x-3 mb-2">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <UploadIcon className="text-blue-600" size={32} />
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                  <UploadIcon className="text-blue-600" size={24} />
                 </div>
-                <h1 className="text-3xl font-bold text-gray-900">Upload Data</h1>
+                <h1 className="text-2xl font-bold text-gray-900">Upload Data</h1>
               </div>
-              <p className="text-lg text-gray-600 max-w-3xl">
+              <p className="text-gray-600 max-w-3xl">
                 Upload your hospital data to HOPS. We support Job Planning, EPR (Electronic Patient Records), 
                 and Demand Forecasting data in CSV or Excel formats.
               </p>
@@ -48,9 +49,9 @@ export default function Upload() {
                 // Could open a help modal or navigate to documentation
                 alert('Help documentation coming soon!');
               }}
-              className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <HelpCircle size={20} className="text-gray-600" />
+              <HelpCircle size={18} className="text-gray-600" />
               <span className="text-gray-700 font-medium">Help</span>
             </button>
           </div>
@@ -58,15 +59,15 @@ export default function Upload() {
       </div>
 
       {/* Main content */}
-      <div className="py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="py-8">
+        <div className="max-w-7xl mx-auto px-6">
           <UploadWizard />
         </div>
       </div>
 
       {/* Footer info */}
       <div className="py-8 bg-white border-t border-gray-200 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <h3 className="text-sm font-semibold text-gray-900 mb-2">Supported Data Types</h3>
