@@ -16,13 +16,35 @@ import { api } from './api';
  * @returns {Promise<Object>} Baseline data with current demand and staffing
  */
 export const getBaselineData = async ({ trustId, serviceType, specialty }) => {
-  const params = new URLSearchParams();
-  params.append('trustId', trustId);
-  if (serviceType) params.append('serviceType', serviceType);
-  if (specialty) params.append('specialty', specialty);
+  try {
+    const params = new URLSearchParams();
+    params.append('trustId', trustId);
+    if (serviceType) params.append('serviceType', serviceType);
+    if (specialty) params.append('specialty', specialty);
 
-  const response = await api.get(`/api/forecasting/baseline?${params.toString()}`);
-  return response.data;
+    console.log('Fetching baseline data:', { trustId, serviceType, specialty });
+    const response = await api.get(`/api/forecasting/baseline?${params.toString()}`);
+    console.log('Baseline data response:', response.data);
+    console.log('Response status:', response.status);
+    
+    // Backend returns { success, data, error } - extract the actual data
+    const actualData = response.data?.data || response.data;
+    console.log('Extracted baseline data:', actualData);
+    
+    return actualData || null;
+  } catch (error) {
+    console.error('Error fetching baseline data:', error);
+    console.error('Error response:', error.response?.data);
+    console.error('Error status:', error.response?.status);
+    
+    // If endpoint doesn't exist yet (404), return null instead of crashing
+    if (error.response?.status === 404) {
+      console.warn('Baseline endpoint not implemented yet, returning null');
+      return null;
+    }
+    
+    throw error;
+  }
 };
 
 // ==================== Scenarios Management ====================
@@ -33,8 +55,32 @@ export const getBaselineData = async ({ trustId, serviceType, specialty }) => {
  * @returns {Promise<Array>} Array of scenario objects
  */
 export const getScenarios = async (trustId) => {
-  const response = await api.get(`/api/forecasting/scenarios?trustId=${trustId}`);
-  return response.data.scenarios;
+  try {
+    console.log('Fetching scenarios for trustId:', trustId);
+    const response = await api.get(`/api/forecasting/scenarios?trustId=${trustId}`);
+    console.log('Scenarios response:', response.data);
+    
+    // Backend returns { success, data, error } - extract the actual data
+    // The data might be: { scenarios: [...] } or just [...]
+    let actualData = response.data?.data || response.data;
+    console.log('Unwrapped response:', actualData);
+    
+    // If actualData has a 'scenarios' property, use that; otherwise use actualData itself
+    const scenarios = actualData?.scenarios || (Array.isArray(actualData) ? actualData : []);
+    console.log('Parsed scenarios array:', scenarios);
+    
+    return scenarios;
+  } catch (error) {
+    console.error('Error fetching scenarios:', error.response?.data || error.message);
+    
+    // If endpoint doesn't exist yet (404), return empty array instead of crashing
+    if (error.response?.status === 404) {
+      console.warn('Scenarios endpoint not implemented yet, returning empty array');
+      return [];
+    }
+    
+    throw error;
+  }
 };
 
 /**

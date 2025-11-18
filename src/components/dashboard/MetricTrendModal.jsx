@@ -105,22 +105,39 @@ const MetricTrendModal = ({
                         strokeWidth={2} 
                         name="Actual" 
                       />
-                      <Line 
-                        type="monotone" 
-                        dataKey="target" 
-                        stroke={CHART_COLORS.TARGET} 
-                        strokeWidth={2} 
-                        strokeDasharray="5 5" 
-                        name="Target" 
-                      />
-                      <Line 
-                        type="monotone" 
-                        dataKey="benchmark" 
-                        stroke={CHART_COLORS.BENCHMARK} 
-                        strokeWidth={2} 
-                        strokeDasharray="5 5" 
-                        name="Benchmark" 
-                      />
+                      {/* Show 'planned' if available (for Clinics Done, Sessions Done) */}
+                      {trendData?.[0]?.planned !== undefined && (
+                        <Line 
+                          type="monotone" 
+                          dataKey="planned" 
+                          stroke={CHART_COLORS.TARGET} 
+                          strokeWidth={2} 
+                          strokeDasharray="5 5" 
+                          name="Planned" 
+                        />
+                      )}
+                      {/* Show 'target' if available (for other metrics) */}
+                      {trendData?.[0]?.target !== undefined && (
+                        <Line 
+                          type="monotone" 
+                          dataKey="target" 
+                          stroke={CHART_COLORS.TARGET} 
+                          strokeWidth={2} 
+                          strokeDasharray="5 5" 
+                          name="Target" 
+                        />
+                      )}
+                      {/* Show 'benchmark' if available */}
+                      {trendData?.[0]?.benchmark !== undefined && (
+                        <Line 
+                          type="monotone" 
+                          dataKey="benchmark" 
+                          stroke={CHART_COLORS.BENCHMARK} 
+                          strokeWidth={2} 
+                          strokeDasharray="5 5" 
+                          name="Benchmark" 
+                        />
+                      )}
                     </LineChart>
                   </ResponsiveContainer>
                 </div>

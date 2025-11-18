@@ -12,8 +12,11 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
 import ErrorMessage from '../components/common/ErrorMessage';
 
 export default function Forecasting() {
-  const { selectedTrust } = useAuth();
+  const { selectedTrustId } = useAuth();
   const navigate = useNavigate();
+
+  // Debug: Log when trust changes
+  console.log('Forecasting: selectedTrustId =', selectedTrustId);
 
   // View state
   const [serviceType, setServiceType] = useState('outpatients');
@@ -63,7 +66,7 @@ export default function Forecasting() {
       if (isCreatingNew) {
         const newScenario = await createMutation.mutateAsync({
           ...scenarioData,
-          trustId: selectedTrust?.id,
+          trustId: selectedTrustId,
           serviceType
         });
         setActiveScenarioId(newScenario.id);
@@ -120,6 +123,22 @@ export default function Forecasting() {
     setSpecialtyFilter(null);
   };
 
+  // Wait for trust to be selected
+  if (!selectedTrustId) {
+    return (
+      <main className="min-h-screen bg-gray-50">
+        <DashboardHeader 
+          activeTab={serviceType}
+          onTabChange={handleServiceTypeChange}
+        />
+        <div className="flex flex-col items-center justify-center py-20">
+          <LoadingSpinner size="large" />
+          <p className="text-gray-600 mt-4">Loading trust data...</p>
+        </div>
+      </main>
+    );
+  }
+
   // Loading state
   if (isLoading) {
     return (
@@ -154,7 +173,7 @@ export default function Forecasting() {
   }
 
   // No baseline data
-  if (!baseline) {
+  if (!baseline && !isLoading && !isError) {
     return (
       <main className="min-h-screen bg-gray-50">
         <DashboardHeader 
@@ -172,6 +191,10 @@ export default function Forecasting() {
                   Forecasting requires baseline data from Activity Plans and Job Plans. 
                   Please upload your data first to use this feature.
                 </p>
+                <div className="text-xs text-yellow-700 bg-yellow-100 rounded p-2 mb-4">
+                  <strong>Debug info:</strong> API call succeeded but returned no data. 
+                  Check console for details.
+                </div>
                 <button
                   onClick={() => navigate('/upload')}
                   className="px-4 py-2 bg-yellow-600 text-white rounded-lg font-medium hover:bg-yellow-700 transition-colors"
