@@ -196,42 +196,44 @@ const ConsultantView = ({
       )}
       
       {/* Job Plan and Trend Analysis */}
-      <div className="grid grid-cols-2 gap-6">
-        {/* Job Plan vs Actual */}
-        <div className="bg-white border border-gray-200 rounded-lg p-5">
-          <h4 className="font-bold text-gray-900 mb-4">Job Plan vs Actual</h4>
-          <div className="space-y-3">
-            {data.jobPlan ? (
-              <>
-                <div className="flex justify-between items-center pb-2 border-b">
-                  <span className="text-sm text-gray-600">
-                    {activeTab === 'outpatients' ? 'Outpatient Clinics (weekly)' : 'Theatre Sessions (weekly)'}
-                  </span>
-                  <span className="font-semibold">
-                    {activeTab === 'outpatients' 
-                      ? `${data.jobPlan.outpatientClinicsPerWeek?.planned || '-'} planned / ${data.jobPlan.outpatientClinicsPerWeek?.actual || '-'} actual`
-                      : `${data.jobPlan.theatreSessionsPerWeek?.planned || '-'} planned / ${data.jobPlan.theatreSessionsPerWeek?.actual || '-'} actual`
-                    }
-                  </span>
-                </div>
-                <div className="flex justify-between items-center pb-2 border-b">
-                  <span className="text-sm text-gray-600">Working weeks per year</span>
-                  <span className="font-semibold">{data.jobPlan.workingWeeksPerYear || '-'} weeks</span>
-                </div>
-                <div className="flex justify-between items-center pb-2 border-b">
-                  <span className="text-sm text-gray-600">Direct Clinical Care PAs</span>
-                  <span className="font-semibold">{data.jobPlan.directClinicalCarePAs || '-'}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">SPA allocation</span>
-                  <span className="font-semibold">{data.jobPlan.spaAllocation || '-'}</span>
-                </div>
-              </>
-            ) : (
-              <p className="text-sm text-gray-500">Job plan data not available</p>
-            )}
+      <div className={data.isNonConsultant ? "grid grid-cols-1" : "grid grid-cols-2 gap-6"}>
+        {/* Job Plan vs Actual - Only show for actual consultants */}
+        {!data.isNonConsultant && (
+          <div className="bg-white border border-gray-200 rounded-lg p-5">
+            <h4 className="font-bold text-gray-900 mb-4">Job Plan vs Actual</h4>
+            <div className="space-y-3">
+              {data.jobPlan ? (
+                <>
+                  <div className="flex justify-between items-center pb-2 border-b">
+                    <span className="text-sm text-gray-600">
+                      {activeTab === 'outpatients' ? 'Outpatient Clinics (weekly)' : 'Theatre Sessions (weekly)'}
+                    </span>
+                    <span className="font-semibold">
+                      {activeTab === 'outpatients' 
+                        ? `${data.jobPlan.outpatientClinicsPerWeek?.planned || '-'} planned / ${data.jobPlan.outpatientClinicsPerWeek?.actual || '-'} actual`
+                        : `${data.jobPlan.theatreSessionsPerWeek?.planned || '-'} planned / ${data.jobPlan.theatreSessionsPerWeek?.actual || '-'} actual`
+                      }
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center pb-2 border-b">
+                    <span className="text-sm text-gray-600">Working weeks per year</span>
+                    <span className="font-semibold">{data.jobPlan.workingWeeksPerYear || '-'} weeks</span>
+                  </div>
+                  <div className="flex justify-between items-center pb-2 border-b">
+                    <span className="text-sm text-gray-600">Direct Clinical Care PAs</span>
+                    <span className="font-semibold">{data.jobPlan.directClinicalCarePAs || '-'}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-600">SPA allocation</span>
+                    <span className="font-semibold">{data.jobPlan.spaAllocation || '-'}</span>
+                  </div>
+                </>
+              ) : (
+                <p className="text-sm text-gray-500">Job plan data not available</p>
+              )}
+            </div>
           </div>
-        </div>
+        )}
         
         {/* Trend Analysis */}
         <div className="bg-white border border-gray-200 rounded-lg p-5">

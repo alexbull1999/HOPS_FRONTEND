@@ -11,16 +11,18 @@ import { generateTimelineData } from '../utils/projectionCalculations';
  * @returns {Object} Query result with baseline data
  */
 export const useBaselineData = ({ serviceType, specialty } = {}) => {
-  const { selectedTrust } = useAuth();
+  const { selectedTrustId } = useAuth();
+
+  console.log('useBaselineData: trustId =', selectedTrustId, 'serviceType =', serviceType, 'enabled =', !!selectedTrustId);
 
   return useQuery({
-    queryKey: ['forecasting', 'baseline', selectedTrust?.id, serviceType, specialty],
+    queryKey: ['forecasting', 'baseline', selectedTrustId, serviceType, specialty],
     queryFn: () => forecastingService.getBaselineData({
-      trustId: selectedTrust?.id,
+      trustId: selectedTrustId,
       serviceType,
       specialty
     }),
-    enabled: !!selectedTrust?.id,
+    enabled: !!selectedTrustId,
     staleTime: 1000 * 60 * 60, // 1 hour - baseline data doesn't change often
     retry: 2
   });
@@ -31,12 +33,14 @@ export const useBaselineData = ({ serviceType, specialty } = {}) => {
  * @returns {Object} Query result with scenarios array
  */
 export const useScenarios = () => {
-  const { selectedTrust } = useAuth();
+  const { selectedTrustId } = useAuth();
+
+  console.log('useScenarios: trustId =', selectedTrustId, 'enabled =', !!selectedTrustId);
 
   return useQuery({
-    queryKey: ['forecasting', 'scenarios', selectedTrust?.id],
-    queryFn: () => forecastingService.getScenarios(selectedTrust?.id),
-    enabled: !!selectedTrust?.id,
+    queryKey: ['forecasting', 'scenarios', selectedTrustId],
+    queryFn: () => forecastingService.getScenarios(selectedTrustId),
+    enabled: !!selectedTrustId,
     staleTime: 1000 * 60 * 5, // 5 minutes
     retry: 2
   });
@@ -63,7 +67,7 @@ export const useScenario = (scenarioId) => {
  */
 export const useCreateScenario = () => {
   const queryClient = useQueryClient();
-  const { selectedTrust } = useAuth();
+  const { selectedTrustId } = useAuth();
 
   return useMutation({
     mutationFn: (scenarioData) => {
@@ -77,7 +81,7 @@ export const useCreateScenario = () => {
     onSuccess: () => {
       // Invalidate scenarios list to refetch
       queryClient.invalidateQueries({ 
-        queryKey: ['forecasting', 'scenarios', selectedTrust?.id] 
+        queryKey: ['forecasting', 'scenarios', selectedTrustId] 
       });
     }
   });
@@ -89,7 +93,7 @@ export const useCreateScenario = () => {
  */
 export const useUpdateScenario = () => {
   const queryClient = useQueryClient();
-  const { selectedTrust } = useAuth();
+  const { selectedTrustId } = useAuth();
 
   return useMutation({
     mutationFn: ({ scenarioId, updates }) => 
@@ -97,7 +101,7 @@ export const useUpdateScenario = () => {
     onSuccess: (data, variables) => {
       // Invalidate both the scenarios list and the specific scenario
       queryClient.invalidateQueries({ 
-        queryKey: ['forecasting', 'scenarios', selectedTrust?.id] 
+        queryKey: ['forecasting', 'scenarios', selectedTrustId] 
       });
       queryClient.invalidateQueries({ 
         queryKey: ['forecasting', 'scenario', variables.scenarioId] 
@@ -112,14 +116,14 @@ export const useUpdateScenario = () => {
  */
 export const useDeleteScenario = () => {
   const queryClient = useQueryClient();
-  const { selectedTrust } = useAuth();
+  const { selectedTrustId } = useAuth();
 
   return useMutation({
     mutationFn: (scenarioId) => forecastingService.deleteScenario(scenarioId),
     onSuccess: (data, scenarioId) => {
       // Invalidate scenarios list
       queryClient.invalidateQueries({ 
-        queryKey: ['forecasting', 'scenarios', selectedTrust?.id] 
+        queryKey: ['forecasting', 'scenarios', selectedTrustId] 
       });
       // Remove the specific scenario from cache
       queryClient.removeQueries({ 
@@ -135,7 +139,7 @@ export const useDeleteScenario = () => {
  */
 export const useDuplicateScenario = () => {
   const queryClient = useQueryClient();
-  const { selectedTrust } = useAuth();
+  const { selectedTrustId } = useAuth();
 
   return useMutation({
     mutationFn: ({ scenarioId, name }) => 
@@ -143,7 +147,7 @@ export const useDuplicateScenario = () => {
     onSuccess: () => {
       // Invalidate scenarios list to show the new duplicate
       queryClient.invalidateQueries({ 
-        queryKey: ['forecasting', 'scenarios', selectedTrust?.id] 
+        queryKey: ['forecasting', 'scenarios', selectedTrustId] 
       });
     }
   });
@@ -191,7 +195,7 @@ export const useTimelineData = (projections) => {
  * @returns {Object} Query result with comparison data
  */
 export const useScenarioComparison = (scenarioIds, compareYear = 5) => {
-  const { selectedTrust } = useAuth();
+  const { selectedTrustId } = useAuth();
 
   return useQuery({
     queryKey: ['forecasting', 'comparison', scenarioIds.join(','), compareYear],
@@ -201,12 +205,12 @@ export const useScenarioComparison = (scenarioIds, compareYear = 5) => {
       }
 
       return forecastingService.compareScenarios({
-        trustId: selectedTrust?.id,
+        trustId: selectedTrustId,
         scenarioIds,
         compareYear
       });
     },
-    enabled: scenarioIds.length > 0 && !!selectedTrust?.id,
+    enabled: scenarioIds.length > 0 && !!selectedTrustId,
     staleTime: 1000 * 60 * 15, // 15 minutes
     retry: 2
   });
