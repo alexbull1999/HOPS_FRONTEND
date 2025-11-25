@@ -13,8 +13,6 @@ import { generateTimelineData } from '../utils/projectionCalculations';
 export const useBaselineData = ({ serviceType, specialty } = {}) => {
   const { selectedTrustId } = useAuth();
 
-  console.log('useBaselineData: trustId =', selectedTrustId, 'serviceType =', serviceType, 'enabled =', !!selectedTrustId);
-
   return useQuery({
     queryKey: ['forecasting', 'baseline', selectedTrustId, serviceType, specialty],
     queryFn: () => forecastingService.getBaselineData({
@@ -34,8 +32,6 @@ export const useBaselineData = ({ serviceType, specialty } = {}) => {
  */
 export const useScenarios = () => {
   const { selectedTrustId } = useAuth();
-
-  console.log('useScenarios: trustId =', selectedTrustId, 'enabled =', !!selectedTrustId);
 
   return useQuery({
     queryKey: ['forecasting', 'scenarios', selectedTrustId],
@@ -99,12 +95,22 @@ export const useUpdateScenario = () => {
     mutationFn: ({ scenarioId, updates }) => 
       forecastingService.updateScenario(scenarioId, updates),
     onSuccess: (data, variables) => {
-      // Invalidate both the scenarios list and the specific scenario
+      // Invalidate scenarios list and the specific scenario
       queryClient.invalidateQueries({ 
         queryKey: ['forecasting', 'scenarios', selectedTrustId] 
       });
       queryClient.invalidateQueries({ 
         queryKey: ['forecasting', 'scenario', variables.scenarioId] 
+      });
+      
+      // IMPORTANT: Invalidate projections for this scenario so they refetch with new growth rates
+      queryClient.invalidateQueries({ 
+        queryKey: ['forecasting', 'projections', variables.scenarioId] 
+      });
+      
+      // Also invalidate any comparisons that include this scenario
+      queryClient.invalidateQueries({ 
+        queryKey: ['forecasting', 'comparison'] 
       });
     }
   });
@@ -125,9 +131,16 @@ export const useDeleteScenario = () => {
       queryClient.invalidateQueries({ 
         queryKey: ['forecasting', 'scenarios', selectedTrustId] 
       });
-      // Remove the specific scenario from cache
+      // Remove the specific scenario and its projections from cache
       queryClient.removeQueries({ 
         queryKey: ['forecasting', 'scenario', scenarioId] 
+      });
+      queryClient.removeQueries({ 
+        queryKey: ['forecasting', 'projections', scenarioId] 
+      });
+      // Invalidate comparisons in case they included this scenario
+      queryClient.invalidateQueries({ 
+        queryKey: ['forecasting', 'comparison'] 
       });
     }
   });

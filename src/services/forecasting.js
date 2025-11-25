@@ -22,14 +22,10 @@ export const getBaselineData = async ({ trustId, serviceType, specialty }) => {
     if (serviceType) params.append('serviceType', serviceType);
     if (specialty) params.append('specialty', specialty);
 
-    console.log('Fetching baseline data:', { trustId, serviceType, specialty });
     const response = await api.get(`/api/forecasting/baseline?${params.toString()}`);
-    console.log('Baseline data response:', response.data);
-    console.log('Response status:', response.status);
     
     // Backend returns { success, data, error } - extract the actual data
     const actualData = response.data?.data || response.data;
-    console.log('Extracted baseline data:', actualData);
     
     return actualData || null;
   } catch (error) {
@@ -56,18 +52,14 @@ export const getBaselineData = async ({ trustId, serviceType, specialty }) => {
  */
 export const getScenarios = async (trustId) => {
   try {
-    console.log('Fetching scenarios for trustId:', trustId);
     const response = await api.get(`/api/forecasting/scenarios?trustId=${trustId}`);
-    console.log('Scenarios response:', response.data);
     
     // Backend returns { success, data, error } - extract the actual data
     // The data might be: { scenarios: [...] } or just [...]
     let actualData = response.data?.data || response.data;
-    console.log('Unwrapped response:', actualData);
     
     // If actualData has a 'scenarios' property, use that; otherwise use actualData itself
     const scenarios = actualData?.scenarios || (Array.isArray(actualData) ? actualData : []);
-    console.log('Parsed scenarios array:', scenarios);
     
     return scenarios;
   } catch (error) {

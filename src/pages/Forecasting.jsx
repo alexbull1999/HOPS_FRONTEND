@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, AlertCircle, BarChart3 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -14,9 +14,6 @@ import ErrorMessage from '../components/common/ErrorMessage';
 export default function Forecasting() {
   const { selectedTrustId } = useAuth();
   const navigate = useNavigate();
-
-  // Debug: Log when trust changes
-  console.log('Forecasting: selectedTrustId =', selectedTrustId);
 
   // View state
   const [serviceType, setServiceType] = useState('outpatients');
@@ -42,9 +39,18 @@ export default function Forecasting() {
   const filteredScenarios = scenarios?.filter(s => s.serviceType === serviceType) || [];
 
   // Set initial active scenario when scenarios load
-  if (!activeScenarioId && filteredScenarios.length > 0) {
-    setActiveScenarioId(filteredScenarios[0].id);
-  }
+  useEffect(() => {
+    if (!activeScenarioId && filteredScenarios.length > 0) {
+      setActiveScenarioId(filteredScenarios[0].id);
+    }
+  }, [activeScenarioId, filteredScenarios]);
+
+  // Auto-select first scenario for comparison when switching to comparison mode
+  useEffect(() => {
+    if (viewMode === 'comparison' && selectedScenarioIds.length === 0 && filteredScenarios.length > 0) {
+      setSelectedScenarioIds([filteredScenarios[0].id]);
+    }
+  }, [viewMode, selectedScenarioIds.length, filteredScenarios]);
 
   // Get active scenario object
   const activeScenario = filteredScenarios.find(s => s.id === activeScenarioId);
