@@ -58,7 +58,7 @@ const ProjectionView = ({ scenario, specialtyFilter = null }) => {
             Total Demand (Year {scenario.timeHorizon})
           </div>
           <div className="text-2xl font-bold text-gray-900">
-            {finalYear.totalDemandYearFinal?.toLocaleString() || 'N/A'}
+            {(finalYear[`totalDemandYear${scenario.timeHorizon}`] || finalYear.totalDemandYear5)?.toLocaleString() || 'N/A'}
           </div>
           <div className="text-xs text-gray-500 mt-1">
             +{finalYear.totalGrowth?.toFixed(1) || 0}% vs current
