@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, AlertCircle, BarChart3 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -35,8 +35,10 @@ export default function Forecasting() {
   const deleteMutation = useDeleteScenario();
   const duplicateMutation = useDuplicateScenario();
 
-  // Filter scenarios by service type
-  const filteredScenarios = scenarios?.filter(s => s.serviceType === serviceType) || [];
+  // Filter scenarios by service type (memoized to prevent unnecessary re-renders)
+  const filteredScenarios = useMemo(() => {
+    return scenarios?.filter(s => s.serviceType === serviceType) || [];
+  }, [scenarios, serviceType]);
 
   // Set initial active scenario when scenarios load
   useEffect(() => {
