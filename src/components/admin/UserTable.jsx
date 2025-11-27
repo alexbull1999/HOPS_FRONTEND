@@ -118,18 +118,20 @@ export default function UserTable({ users, onEdit, onDelete, currentUserEmail })
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
                   <div className="flex items-center justify-end gap-2">
-                    <button
-                      onClick={() => onEdit(user)}
-                      className="p-1.5 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
-                      title="Edit role"
-                    >
-                      <Edit2 size={16} />
-                    </button>
+                    {onEdit && (
+                      <button
+                        onClick={() => onEdit(user)}
+                        className="p-1.5 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                        title="Edit role"
+                      >
+                        <Edit2 size={16} />
+                      </button>
+                    )}
                     <button
                       onClick={() => onDelete(user)}
                       disabled={isCurrentUser(user.email)}
                       className="p-1.5 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                      title={isCurrentUser(user.email) ? "Cannot remove yourself" : "Remove access"}
+                      title={isCurrentUser(user.email) ? "Cannot remove yourself" : user.isMembership ? "Revoke access" : "Cancel invite"}
                     >
                       <Trash2 size={16} />
                     </button>

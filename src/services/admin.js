@@ -3,18 +3,70 @@ import { logger } from '../utils/logger';
 
 /**
  * Admin API Service
- * Manages allowed emails and user permissions for a trust
+ * Manages memberships and allowed emails for a trust
  */
 
 /**
- * Get all allowed emails for the current trust
+ * Get all memberships for the current trust
+ * Uses JWT token to automatically scope to the user's trust
+ * @returns {Promise<Array>} List of trust memberships
+ */
+export async function getMemberships() {
+  try {
+    logger.log('Fetching trust memberships...');
+    const response = await api.get('/admin/memberships');
+    logger.log(`✓ Fetched ${response.data.length} memberships`);
+    return response.data;
+  } catch (error) {
+    logger.errorProd('Failed to fetch memberships', error);
+    throw error;
+  }
+}
+
+/**
+ * Update a membership (typically to change role)
+ * @param {string} membershipId - The membership ID
+ * @param {Object} data - Update data
+ * @param {string} data.role - New role ('user' or 'admin')
+ * @returns {Promise<Object>} Updated membership
+ */
+export async function updateMembership(membershipId, data) {
+  try {
+    logger.log(`Updating membership ${membershipId} - new role: ${data.role}`);
+    const response = await api.put(`/admin/memberships/${membershipId}`, data);
+    logger.log('✓ Successfully updated membership');
+    return response.data;
+  } catch (error) {
+    logger.errorProd(`Failed to update membership ${membershipId}`, error);
+    throw error;
+  }
+}
+
+/**
+ * Revoke a membership (remove user from trust)
+ * @param {string} membershipId - The membership ID
+ * @returns {Promise<void>}
+ */
+export async function deleteMembership(membershipId) {
+  try {
+    logger.log(`Revoking membership: ${membershipId}`);
+    await api.delete(`/admin/memberships/${membershipId}`);
+    logger.log('✓ Successfully revoked membership');
+  } catch (error) {
+    logger.errorProd(`Failed to revoke membership ${membershipId}`, error);
+    throw error;
+  }
+}
+
+/**
+ * Get all allowed emails (pending invites) for the current trust
  * @returns {Promise<Array>} List of allowed emails
  */
 export async function getAllowedEmails() {
   try {
-    logger.log('Fetching allowed emails...');
-    const response = await api.get('/api/admin/allowed-emails');
-    logger.log(`✓ Fetched ${response.data.length} allowed emails`);
+    logger.log('Fetching allowed emails (pending invites)...');
+    const response = await api.get('/admin/allowed-emails');
+    logger.log(`✓ Fetched ${response.data.length} pending invites`);
     return response.data;
   } catch (error) {
     logger.errorProd('Failed to fetch allowed emails', error);
@@ -23,24 +75,7 @@ export async function getAllowedEmails() {
 }
 
 /**
- * Get a specific allowed email by ID
- * @param {string} id - The allowed email ID
- * @returns {Promise<Object>} Allowed email details
- */
-export async function getAllowedEmailById(id) {
-  try {
-    logger.log(`Fetching allowed email: ${id}`);
-    const response = await api.get(`/api/admin/allowed-emails/${id}`);
-    logger.log('✓ Fetched allowed email details');
-    return response.data;
-  } catch (error) {
-    logger.errorProd(`Failed to fetch allowed email ${id}`, error);
-    throw error;
-  }
-}
-
-/**
- * Add a new allowed email
+ * Add a new allowed email (invite a user)
  * @param {Object} data - Email data
  * @param {string} data.email - Email address
  * @param {string} data.trust_id - Trust ID
@@ -50,47 +85,28 @@ export async function getAllowedEmailById(id) {
  */
 export async function addAllowedEmail(data) {
   try {
-    logger.log(`Adding allowed email: ${data.email} with role: ${data.role}`);
-    const response = await api.post('/api/admin/allowed-emails', data);
-    logger.log('✓ Successfully added allowed email');
+    logger.log(`Inviting user: ${data.email} with role: ${data.role}`);
+    const response = await api.post('/admin/allowed-emails', data);
+    logger.log('✓ Successfully sent invite');
     return response.data;
   } catch (error) {
-    logger.errorProd('Failed to add allowed email', error);
+    logger.errorProd('Failed to send invite', error);
     throw error;
   }
 }
 
 /**
- * Update an allowed email (typically to change role)
- * @param {string} id - The allowed email ID
- * @param {Object} data - Update data
- * @param {string} data.role - New role ('user' or 'admin')
- * @returns {Promise<Object>} Updated allowed email
- */
-export async function updateAllowedEmail(id, data) {
-  try {
-    logger.log(`Updating allowed email ${id} - new role: ${data.role}`);
-    const response = await api.put(`/api/admin/allowed-emails/${id}`, data);
-    logger.log('✓ Successfully updated allowed email');
-    return response.data;
-  } catch (error) {
-    logger.errorProd(`Failed to update allowed email ${id}`, error);
-    throw error;
-  }
-}
-
-/**
- * Remove an allowed email (revoke access)
+ * Remove an allowed email (cancel invite)
  * @param {string} id - The allowed email ID
  * @returns {Promise<void>}
  */
 export async function deleteAllowedEmail(id) {
   try {
-    logger.log(`Deleting allowed email: ${id}`);
-    await api.delete(`/api/admin/allowed-emails/${id}`);
-    logger.log('✓ Successfully removed allowed email');
+    logger.log(`Canceling invite: ${id}`);
+    await api.delete(`/admin/allowed-emails/${id}`);
+    logger.log('✓ Successfully canceled invite');
   } catch (error) {
-    logger.errorProd(`Failed to delete allowed email ${id}`, error);
+    logger.errorProd(`Failed to cancel invite ${id}`, error);
     throw error;
   }
 }

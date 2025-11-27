@@ -1,15 +1,32 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
+  getMemberships,
+  updateMembership,
+  deleteMembership,
   getAllowedEmails, 
-  getAllowedEmailById, 
   addAllowedEmail, 
-  updateAllowedEmail, 
   deleteAllowedEmail 
 } from '../services/admin';
 import { logger } from '../utils/logger';
 
 /**
- * Hook to fetch all allowed emails for the current trust
+ * Hook to fetch all memberships for the current trust
+ * @returns {Object} Query result with memberships data
+ */
+export function useMemberships() {
+  return useQuery({
+    queryKey: ['memberships'],
+    queryFn: getMemberships,
+    staleTime: 2 * 60 * 1000, // 2 minutes (shorter since this is active user data)
+    retry: 2,
+    onError: (error) => {
+      logger.errorProd('Error fetching memberships', error);
+    }
+  });
+}
+
+/**
+ * Hook to fetch all allowed emails (pending invites) for the current trust
  * @returns {Object} Query result with allowed emails data
  */
 export function useAllowedEmails() {
@@ -20,23 +37,6 @@ export function useAllowedEmails() {
     retry: 2,
     onError: (error) => {
       logger.errorProd('Error fetching allowed emails', error);
-    }
-  });
-}
-
-/**
- * Hook to fetch a specific allowed email by ID
- * @param {string} id - The allowed email ID
- * @returns {Object} Query result with allowed email details
- */
-export function useAllowedEmail(id) {
-  return useQuery({
-    queryKey: ['allowedEmail', id],
-    queryFn: () => getAllowedEmailById(id),
-    enabled: !!id,
-    staleTime: 5 * 60 * 1000,
-    onError: (error) => {
-      logger.errorProd(`Error fetching allowed email ${id}`, error);
     }
   });
 }
@@ -62,28 +62,47 @@ export function useAddAllowedEmail() {
 }
 
 /**
- * Hook to update an allowed email (change role)
+ * Hook to update a membership (change role)
  * @returns {Object} Mutation object
  */
-export function useUpdateAllowedEmail() {
+export function useUpdateMembership() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, data }) => updateAllowedEmail(id, data),
+    mutationFn: ({ membershipId, data }) => updateMembership(membershipId, data),
     onSuccess: (data, variables) => {
-      logger.log('✓ Allowed email updated successfully');
-      // Invalidate specific email and list
-      queryClient.invalidateQueries({ queryKey: ['allowedEmail', variables.id] });
-      queryClient.invalidateQueries({ queryKey: ['allowedEmails'] });
+      logger.log('✓ Membership updated successfully');
+      // Invalidate memberships list
+      queryClient.invalidateQueries({ queryKey: ['memberships'] });
     },
     onError: (error) => {
-      logger.errorProd('Failed to update allowed email', error);
+      logger.errorProd('Failed to update membership', error);
     }
   });
 }
 
 /**
- * Hook to delete an allowed email (revoke access)
+ * Hook to delete a membership (revoke access)
+ * @returns {Object} Mutation object
+ */
+export function useDeleteMembership() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deleteMembership,
+    onSuccess: (data, membershipId) => {
+      logger.log('✓ Membership revoked successfully');
+      // Invalidate queries
+      queryClient.invalidateQueries({ queryKey: ['memberships'] });
+    },
+    onError: (error) => {
+      logger.errorProd('Failed to revoke membership', error);
+    }
+  });
+}
+
+/**
+ * Hook to delete an allowed email (cancel invite)
  * @returns {Object} Mutation object
  */
 export function useDeleteAllowedEmail() {
@@ -92,13 +111,12 @@ export function useDeleteAllowedEmail() {
   return useMutation({
     mutationFn: deleteAllowedEmail,
     onSuccess: (data, id) => {
-      logger.log('✓ Allowed email removed successfully');
+      logger.log('✓ Invite canceled successfully');
       // Invalidate queries
-      queryClient.invalidateQueries({ queryKey: ['allowedEmail', id] });
       queryClient.invalidateQueries({ queryKey: ['allowedEmails'] });
     },
     onError: (error) => {
-      logger.errorProd('Failed to remove allowed email', error);
+      logger.errorProd('Failed to cancel invite', error);
     }
   });
 }

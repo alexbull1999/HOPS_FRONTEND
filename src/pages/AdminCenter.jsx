@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Shield, UserPlus, AlertCircle } from 'lucide-react';
+import { Shield, UserPlus, AlertCircle, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useAllowedEmails, useAddAllowedEmail, useUpdateAllowedEmail, useDeleteAllowedEmail } from '../hooks/useAdminData';
+import { useMemberships, useAllowedEmails, useAddAllowedEmail, useUpdateMembership, useDeleteMembership, useDeleteAllowedEmail } from '../hooks/useAdminData';
 import { formatUserForDisplay, filterUsers, isUserAdmin } from '../utils/adminHelpers';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 import UserTable from '../components/admin/UserTable';
@@ -24,14 +24,20 @@ export default function AdminCenter() {
   const [deletingUser, setDeletingUser] = useState(null);
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [activeTab, setActiveTab] = useState('members'); // 'members' or 'invites'
 
   // Fetch data
-  const { data: allowedEmails, isLoading, isError, error } = useAllowedEmails();
+  const { data: memberships, isLoading: loadingMembers, isError: errorMembers, error: errorMembersMsg } = useMemberships();
+  const { data: allowedEmails, isLoading: loadingInvites, isError: errorInvites } = useAllowedEmails();
 
   // Mutations
   const addMutation = useAddAllowedEmail();
-  const updateMutation = useUpdateAllowedEmail();
-  const deleteMutation = useDeleteAllowedEmail();
+  const updateMutation = useUpdateMembership();
+  const deleteMutation = useDeleteMembership();
+  const deleteInviteMutation = useDeleteAllowedEmail();
+
+  const isLoading = loadingMembers || loadingInvites;
+  const isError = errorMembers;
 
   // Check if user is admin
   const isAdmin = isUserAdmin(user, selectedTrustId);
@@ -57,16 +63,39 @@ export default function AdminCenter() {
     );
   }
 
-  // Format users for display
-  const formattedUsers = useMemo(() => {
+  // Format memberships for display
+  const formattedMembers = useMemo(() => {
+    if (!memberships) return [];
+    return memberships.map(membership => ({
+      id: membership.membership_id,
+      email: membership.user_email,
+      firstName: membership.user_first_name || 'Unknown',
+      lastName: membership.user_last_name || 'User',
+      role: membership.role,
+      isAdmin: membership.role === 'admin',
+      createdAt: membership.joined_at,
+      isMembership: true // Flag to distinguish from invites
+    }));
+  }, [memberships]);
+
+  // Format invites for display
+  const formattedInvites = useMemo(() => {
     if (!allowedEmails) return [];
-    return allowedEmails.map(formatUserForDisplay);
+    return allowedEmails.map(formatUserForDisplay).map(invite => ({
+      ...invite,
+      isMembership: false
+    }));
   }, [allowedEmails]);
 
-  // Filter users based on search
-  const filteredUsersList = useMemo(() => {
-    return filterUsers(formattedUsers, searchQuery);
-  }, [formattedUsers, searchQuery]);
+  // Filter members based on search
+  const filteredMembers = useMemo(() => {
+    return filterUsers(formattedMembers, searchQuery);
+  }, [formattedMembers, searchQuery]);
+
+  // Filter invites based on search
+  const filteredInvites = useMemo(() => {
+    return filterUsers(formattedInvites, searchQuery);
+  }, [formattedInvites, searchQuery]);
 
   // Handlers
   const handleAddUser = async (data) => {
@@ -78,10 +107,10 @@ export default function AdminCenter() {
         created_by_user_id: user.id
       });
       setShowAddModal(false);
-      setSuccessMessage(`Successfully added ${data.email}`);
+      setSuccessMessage(`Successfully invited ${data.email}`);
       setTimeout(() => setSuccessMessage(''), 5000);
     } catch (error) {
-      const message = error.response?.data?.detail || 'Failed to add user. They may already have access.';
+      const message = error.response?.data?.detail || 'Failed to invite user. They may already have access or an invite.';
       setErrorMessage(message);
       setTimeout(() => setErrorMessage(''), 5000);
     }
@@ -89,10 +118,13 @@ export default function AdminCenter() {
 
   const handleEditUser = async (data) => {
     try {
-      await updateMutation.mutateAsync({
-        id: editingUser.id,
-        data: { role: data.role }
-      });
+      if (editingUser.isMembership) {
+        // Update membership
+        await updateMutation.mutateAsync({
+          membershipId: editingUser.id,
+          data: { role: data.role }
+        });
+      }
       setEditingUser(null);
       setSuccessMessage(`Successfully updated ${editingUser.email}`);
       setTimeout(() => setSuccessMessage(''), 5000);
@@ -105,9 +137,16 @@ export default function AdminCenter() {
 
   const handleDeleteUser = async () => {
     try {
-      await deleteMutation.mutateAsync(deletingUser.id);
+      if (deletingUser.isMembership) {
+        // Revoke membership
+        await deleteMutation.mutateAsync(deletingUser.id);
+        setSuccessMessage(`Successfully revoked access for ${deletingUser.email}`);
+      } else {
+        // Cancel invite
+        await deleteInviteMutation.mutateAsync(deletingUser.id);
+        setSuccessMessage(`Successfully canceled invite for ${deletingUser.email}`);
+      }
       setDeletingUser(null);
-      setSuccessMessage(`Successfully removed access for ${deletingUser.email}`);
       setTimeout(() => setSuccessMessage(''), 5000);
     } catch (error) {
       const message = error.response?.data?.detail || 'Failed to remove user access';
@@ -136,7 +175,7 @@ export default function AdminCenter() {
         <div className="max-w-7xl mx-auto px-6 py-10">
           <ErrorMessage
             title="Failed to load users"
-            message={error?.message || 'Unable to load user list'}
+            message={errorMembersMsg?.message || 'Unable to load user list'}
           />
         </div>
       </main>
@@ -222,27 +261,64 @@ export default function AdminCenter() {
         )}
 
         {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <div className="bg-white rounded-lg border border-gray-200 p-6">
             <div className="text-3xl font-bold text-gray-900 mb-1">
-              {formattedUsers.length}
+              {formattedMembers.length}
             </div>
-            <div className="text-sm text-gray-600">Total Users</div>
+            <div className="text-sm text-gray-600">Active Members</div>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-6">
             <div className="text-3xl font-bold text-blue-600 mb-1">
-              {formattedUsers.filter(u => u.isAdmin).length}
+              {formattedMembers.filter(u => u.isAdmin).length}
             </div>
             <div className="text-sm text-gray-600">Administrators</div>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-6">
             <div className="text-3xl font-bold text-gray-900 mb-1">
-              {formattedUsers.filter(u => !u.isAdmin).length}
+              {formattedMembers.filter(u => !u.isAdmin).length}
             </div>
             <div className="text-sm text-gray-600">Regular Users</div>
           </div>
+
+          <div className="bg-white rounded-lg border border-gray-200 p-6">
+            <div className="text-3xl font-bold text-yellow-600 mb-1">
+              {formattedInvites.length}
+            </div>
+            <div className="text-sm text-gray-600">Pending Invites</div>
+          </div>
+        </div>
+
+        {/* Tab Navigation */}
+        <div className="flex gap-2 mb-6 border-b border-gray-200">
+          <button
+            onClick={() => {
+              setActiveTab('members');
+              setSearchQuery('');
+            }}
+            className={`px-4 py-2 font-medium text-sm transition-colors border-b-2 ${
+              activeTab === 'members'
+                ? 'text-blue-600 border-blue-600'
+                : 'text-gray-600 border-transparent hover:text-gray-900'
+            }`}
+          >
+            Members ({formattedMembers.length})
+          </button>
+          <button
+            onClick={() => {
+              setActiveTab('invites');
+              setSearchQuery('');
+            }}
+            className={`px-4 py-2 font-medium text-sm transition-colors border-b-2 ${
+              activeTab === 'invites'
+                ? 'text-blue-600 border-blue-600'
+                : 'text-gray-600 border-transparent hover:text-gray-900'
+            }`}
+          >
+            Pending Invites ({formattedInvites.length})
+          </button>
         </div>
 
         {/* Search Bar */}
@@ -253,24 +329,69 @@ export default function AdminCenter() {
           />
         </div>
 
-        {/* User Table */}
-        {filteredUsersList.length === 0 && searchQuery ? (
-          <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-            <p className="text-gray-600">No users found matching "{searchQuery}"</p>
-            <button
-              onClick={() => setSearchQuery('')}
-              className="mt-4 text-blue-600 hover:text-blue-700 font-medium text-sm"
-            >
-              Clear search
-            </button>
-          </div>
+        {/* Content based on active tab */}
+        {activeTab === 'members' ? (
+          <>
+            {filteredMembers.length === 0 && searchQuery ? (
+              <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+                <p className="text-gray-600">No members found matching "{searchQuery}"</p>
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="mt-4 text-blue-600 hover:text-blue-700 font-medium text-sm"
+                >
+                  Clear search
+                </button>
+              </div>
+            ) : filteredMembers.length === 0 ? (
+              <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+                <Shield className="mx-auto h-12 w-12 text-gray-400 mb-3" />
+                <p className="text-gray-600 mb-2">No members yet</p>
+                <p className="text-sm text-gray-500">Invite users to get started</p>
+              </div>
+            ) : (
+              <UserTable
+                users={filteredMembers}
+                onEdit={setEditingUser}
+                onDelete={setDeletingUser}
+                currentUserEmail={user?.email}
+              />
+            )}
+          </>
         ) : (
-          <UserTable
-            users={filteredUsersList}
-            onEdit={setEditingUser}
-            onDelete={setDeletingUser}
-            currentUserEmail={user?.email}
-          />
+          <>
+            {filteredInvites.length === 0 && searchQuery ? (
+              <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+                <p className="text-gray-600">No pending invites found matching "{searchQuery}"</p>
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="mt-4 text-blue-600 hover:text-blue-700 font-medium text-sm"
+                >
+                  Clear search
+                </button>
+              </div>
+            ) : filteredInvites.length === 0 ? (
+              <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+                <Mail className="mx-auto h-12 w-12 text-gray-400 mb-3" />
+                <p className="text-gray-600 mb-2">No pending invites</p>
+                <p className="text-sm text-gray-500">All invited users have accepted</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                  <p className="text-sm text-yellow-800">
+                    <strong>Pending Invites:</strong> These users have been invited but haven't logged in yet. 
+                    Once they log in, they'll appear in the Members tab.
+                  </p>
+                </div>
+                <UserTable
+                  users={filteredInvites}
+                  onEdit={null} // Can't edit invites, only cancel them
+                  onDelete={setDeletingUser}
+                  currentUserEmail={null}
+                />
+              </div>
+            )}
+          </>
         )}
 
         {/* Info Box */}
@@ -280,10 +401,11 @@ export default function AdminCenter() {
             <div className="text-sm text-blue-900">
               <p className="font-semibold mb-2">User Management Guidelines</p>
               <ul className="space-y-1 text-blue-800">
-                <li>• Only users with allowed emails can log in to the system</li>
+                <li>• <strong>Members:</strong> Active users who have logged in and have access</li>
+                <li>• <strong>Invites:</strong> Users who have been invited but haven't logged in yet</li>
                 <li>• Admins can manage users and have full access to all trust data</li>
                 <li>• Regular users can view dashboards and upload data</li>
-                <li>• You cannot remove your own access</li>
+                <li>• You cannot remove your own membership</li>
               </ul>
             </div>
           </div>

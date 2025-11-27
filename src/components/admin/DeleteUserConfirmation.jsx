@@ -1,6 +1,13 @@
 import { AlertTriangle, X } from 'lucide-react';
 
 export default function DeleteUserConfirmation({ user, onClose, onConfirm, isLoading }) {
+  const isMembership = user.isMembership;
+  const actionTitle = isMembership ? 'Revoke User Access' : 'Cancel Invite';
+  const actionVerb = isMembership ? 'revoke access for' : 'cancel the invite for';
+  const warningText = isMembership 
+    ? 'This user will immediately lose access to the HOPS platform. This action cannot be undone, but you can re-invite them later if needed.'
+    : 'This pending invite will be canceled. The user will not be able to access the platform unless invited again.';
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
@@ -10,7 +17,7 @@ export default function DeleteUserConfirmation({ user, onClose, onConfirm, isLoa
             <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
               <AlertTriangle className="text-red-600" size={20} />
             </div>
-            <h2 className="text-xl font-bold text-gray-900">Remove User Access</h2>
+            <h2 className="text-xl font-bold text-gray-900">{actionTitle}</h2>
           </div>
           <button
             onClick={onClose}
@@ -23,7 +30,7 @@ export default function DeleteUserConfirmation({ user, onClose, onConfirm, isLoa
         {/* Content */}
         <div className="p-6 space-y-4">
           <p className="text-gray-700">
-            Are you sure you want to remove access for:
+            Are you sure you want to {actionVerb}:
           </p>
 
           {/* User Info */}
@@ -44,8 +51,7 @@ export default function DeleteUserConfirmation({ user, onClose, onConfirm, isLoa
           {/* Warning */}
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
             <p className="text-sm text-red-800">
-              <strong>Warning:</strong> This user will immediately lose access to the HOPS platform. 
-              This action cannot be undone, but you can re-add them later if needed.
+              <strong>Warning:</strong> {warningText}
             </p>
           </div>
         </div>
@@ -65,7 +71,7 @@ export default function DeleteUserConfirmation({ user, onClose, onConfirm, isLoa
             disabled={isLoading}
             className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isLoading ? 'Removing...' : 'Remove Access'}
+            {isLoading ? (isMembership ? 'Revoking...' : 'Canceling...') : (isMembership ? 'Revoke Access' : 'Cancel Invite')}
           </button>
         </div>
       </div>
