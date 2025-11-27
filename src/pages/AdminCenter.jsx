@@ -28,7 +28,7 @@ export default function AdminCenter() {
 
   // Fetch data
   const { data: memberships, isLoading: loadingMembers, isError: errorMembers, error: errorMembersMsg } = useMemberships();
-  const { data: allowedEmails, isLoading: loadingInvites, isError: errorInvites } = useAllowedEmails();
+  const { data: allowedEmails, isLoading: loadingInvites } = useAllowedEmails();
 
   // Mutations
   const addMutation = useAddAllowedEmail();
@@ -41,6 +41,40 @@ export default function AdminCenter() {
 
   // Check if user is admin
   const isAdmin = isUserAdmin(user, selectedTrustId);
+
+  // Format memberships for display - MUST be before early returns
+  const formattedMembers = useMemo(() => {
+    if (!memberships) return [];
+    return memberships.map(membership => ({
+      id: membership.membership_id,
+      email: membership.user_email,
+      firstName: membership.user_first_name || 'Unknown',
+      lastName: membership.user_last_name || 'User',
+      role: membership.role,
+      isAdmin: membership.role === 'admin',
+      createdAt: membership.joined_at,
+      isMembership: true // Flag to distinguish from invites
+    }));
+  }, [memberships]);
+
+  // Format invites for display - MUST be before early returns
+  const formattedInvites = useMemo(() => {
+    if (!allowedEmails) return [];
+    return allowedEmails.map(formatUserForDisplay).map(invite => ({
+      ...invite,
+      isMembership: false
+    }));
+  }, [allowedEmails]);
+
+  // Filter members based on search - MUST be before early returns
+  const filteredMembers = useMemo(() => {
+    return filterUsers(formattedMembers, searchQuery);
+  }, [formattedMembers, searchQuery]);
+
+  // Filter invites based on search - MUST be before early returns
+  const filteredInvites = useMemo(() => {
+    return filterUsers(formattedInvites, searchQuery);
+  }, [formattedInvites, searchQuery]);
 
   // Redirect if not admin
   if (!isLoading && !isAdmin) {
@@ -62,40 +96,6 @@ export default function AdminCenter() {
       </main>
     );
   }
-
-  // Format memberships for display
-  const formattedMembers = useMemo(() => {
-    if (!memberships) return [];
-    return memberships.map(membership => ({
-      id: membership.membership_id,
-      email: membership.user_email,
-      firstName: membership.user_first_name || 'Unknown',
-      lastName: membership.user_last_name || 'User',
-      role: membership.role,
-      isAdmin: membership.role === 'admin',
-      createdAt: membership.joined_at,
-      isMembership: true // Flag to distinguish from invites
-    }));
-  }, [memberships]);
-
-  // Format invites for display
-  const formattedInvites = useMemo(() => {
-    if (!allowedEmails) return [];
-    return allowedEmails.map(formatUserForDisplay).map(invite => ({
-      ...invite,
-      isMembership: false
-    }));
-  }, [allowedEmails]);
-
-  // Filter members based on search
-  const filteredMembers = useMemo(() => {
-    return filterUsers(formattedMembers, searchQuery);
-  }, [formattedMembers, searchQuery]);
-
-  // Filter invites based on search
-  const filteredInvites = useMemo(() => {
-    return filterUsers(formattedInvites, searchQuery);
-  }, [formattedInvites, searchQuery]);
 
   // Handlers
   const handleAddUser = async (data) => {

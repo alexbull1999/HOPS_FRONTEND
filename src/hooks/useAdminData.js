@@ -50,7 +50,7 @@ export function useAddAllowedEmail() {
 
   return useMutation({
     mutationFn: addAllowedEmail,
-    onSuccess: (data) => {
+    onSuccess: () => {
       logger.log('✓ Allowed email added successfully');
       // Invalidate and refetch allowed emails
       queryClient.invalidateQueries({ queryKey: ['allowedEmails'] });
@@ -70,7 +70,7 @@ export function useUpdateMembership() {
 
   return useMutation({
     mutationFn: ({ membershipId, data }) => updateMembership(membershipId, data),
-    onSuccess: (data, variables) => {
+    onSuccess: () => {
       logger.log('✓ Membership updated successfully');
       // Invalidate memberships list
       queryClient.invalidateQueries({ queryKey: ['memberships'] });
@@ -90,7 +90,7 @@ export function useDeleteMembership() {
 
   return useMutation({
     mutationFn: deleteMembership,
-    onSuccess: (data, membershipId) => {
+    onSuccess: () => {
       logger.log('✓ Membership revoked successfully');
       // Invalidate queries
       queryClient.invalidateQueries({ queryKey: ['memberships'] });
@@ -110,7 +110,7 @@ export function useDeleteAllowedEmail() {
 
   return useMutation({
     mutationFn: deleteAllowedEmail,
-    onSuccess: (data, id) => {
+    onSuccess: () => {
       logger.log('✓ Invite canceled successfully');
       // Invalidate queries
       queryClient.invalidateQueries({ queryKey: ['allowedEmails'] });
