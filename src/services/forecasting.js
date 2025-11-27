@@ -151,7 +151,10 @@ export const getProjections = async (scenarioId, params = {}) => {
   const url = `/api/forecasting/projections/${scenarioId}${queryString ? '?' + queryString : ''}`;
   
   const response = await api.get(url);
-  return response.data;
+  
+  // Backend returns { success, data, error } - extract the actual data
+  const actualData = response.data?.data || response.data;
+  return actualData;
 };
 
 /**
@@ -163,8 +166,18 @@ export const getProjections = async (scenarioId, params = {}) => {
  * @returns {Promise<Object>} Comparison data
  */
 export const compareScenarios = async (compareData) => {
-  const response = await api.post('/api/forecasting/compare', compareData);
-  return response.data;
+  try {
+    const response = await api.post('/api/forecasting/compare', compareData);
+    
+    // Backend returns { success, data, error } - extract the actual data
+    const actualData = response.data?.data || response.data;
+    
+    return actualData;
+  } catch (error) {
+    console.error('Error fetching comparison:', error);
+    console.error('Error response:', error.response?.data);
+    throw error;
+  }
 };
 
 // ==================== Helper Functions ====================
