@@ -1,14 +1,18 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, Settings, LogOut, ChevronDown } from 'lucide-react';
+import { User, Settings, LogOut, ChevronDown, Shield } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { isUserAdmin } from '../../utils/adminHelpers';
 import { logger } from '../../utils/logger';
 
 export default function UserProfileDropdown() {
   const [isOpen, setIsOpen] = useState(false);
-  const { user, logout, loading } = useAuth();
+  const { user, logout, loading, selectedTrustId } = useAuth();
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
+
+  // Check if user is admin
+  const isAdmin = isUserAdmin(user, selectedTrustId);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -36,6 +40,11 @@ export default function UserProfileDropdown() {
   const handleNavigateToAccount = () => {
     setIsOpen(false);
     navigate('/account');
+  };
+
+  const handleNavigateToAdmin = () => {
+    setIsOpen(false);
+    navigate('/admin');
   };
 
   // Get user initials for avatar
@@ -86,7 +95,7 @@ export default function UserProfileDropdown() {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50">
+        <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-[60]">
           {/* User Info Section */}
           <div className="px-4 py-3 border-b border-gray-100">
             <p className="text-sm font-medium text-gray-900">{user?.name || 'User'}</p>
@@ -112,6 +121,20 @@ export default function UserProfileDropdown() {
             <Settings className="h-4 w-4" />
             <span>Settings</span>
           </button>
+
+          {/* Admin Center - Only show for admins */}
+          {isAdmin && (
+            <>
+              <div className="border-t border-gray-100 my-1"></div>
+              <button
+                onClick={handleNavigateToAdmin}
+                className="w-full flex items-center gap-3 px-4 py-2 text-sm text-blue-700 hover:bg-blue-50 transition-colors font-medium"
+              >
+                <Shield className="h-4 w-4" />
+                <span>Admin Center</span>
+              </button>
+            </>
+          )}
 
           {/* Divider */}
           <div className="border-t border-gray-100 my-1"></div>

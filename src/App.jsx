@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import AdminRoute from './components/auth/AdminRoute';
 import Home from './pages/Home';
 import Contact from './pages/Contact';
 import PrivacyPolicy from './pages/PrivacyPolicy';
@@ -15,6 +16,7 @@ import Dashboard from './pages/Dashboard';
 import Forecasting from './pages/Forecasting';
 import Account from './pages/Account';
 import Upload from './pages/Upload';
+import AdminCenter from './pages/AdminCenter';
 
 function App() {
   return (
@@ -68,6 +70,14 @@ function App() {
               <ProtectedRoute>
                 <Upload />
               </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminCenter />
+              </AdminRoute>
             }
           />
         </Routes>
