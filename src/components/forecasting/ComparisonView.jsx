@@ -52,6 +52,23 @@ const ComparisonView = ({ scenarios, selectedScenarioIds, onScenarioSelectionCha
 
   const serviceType = comparison.serviceType;
 
+  // Transform comparisonBySpecialty data for the bar chart
+  // Backend: { specialty: 'X', scenarios: { scenarioId: { demand, staff } } }
+  // Chart needs: { specialty: 'X', 'Scenario Name 1': demand1, 'Scenario Name 2': demand2 }
+  const chartData = comparison.comparisonBySpecialty.map(specialtyData => {
+    const chartRow = { specialty: specialtyData.specialty };
+    
+    // Add each scenario's demand as a property with the scenario name as key
+    comparison.scenarios.forEach(scenario => {
+      const scenarioData = specialtyData.scenarios[scenario.id];
+      if (scenarioData) {
+        chartRow[scenario.name] = scenarioData.demand;
+      }
+    });
+    
+    return chartRow;
+  });
+
   return (
     <div>
       {/* Header */}
@@ -115,16 +132,16 @@ const ComparisonView = ({ scenarios, selectedScenarioIds, onScenarioSelectionCha
           Demand Comparison by Specialty (Year {compareYear})
         </h3>
         <ResponsiveContainer width="100%" height={350}>
-          <BarChart data={comparison.comparisonBySpecialty}>
+          <BarChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="specialty" />
             <YAxis />
             <Tooltip />
             <Legend />
-            {comparison.scenarios.map((scenarioData, idx) => (
+            {comparison.scenarios.map((scenario, idx) => (
               <Bar 
-                key={scenarioData.scenarioId}
-                dataKey={scenarioData.scenarioName} 
+                key={scenario.id}
+                dataKey={scenario.name} 
                 fill={colors[idx % colors.length]} 
               />
             ))}
@@ -140,9 +157,9 @@ const ComparisonView = ({ scenarios, selectedScenarioIds, onScenarioSelectionCha
             <thead>
               <tr className="border-b-2 border-gray-300">
                 <th className="text-left py-3 px-4 font-semibold text-gray-700">Metric</th>
-                {comparison.scenarios.map(scenarioData => (
-                  <th key={scenarioData.scenarioId} className="text-left py-3 px-4 font-semibold text-gray-700">
-                    {scenarioData.scenarioName}
+                {comparison.scenarios.map(scenario => (
+                  <th key={scenario.id} className="text-left py-3 px-4 font-semibold text-gray-700">
+                    {scenario.name}
                   </th>
                 ))}
               </tr>
@@ -152,9 +169,9 @@ const ComparisonView = ({ scenarios, selectedScenarioIds, onScenarioSelectionCha
                 <td className="py-3 px-4 font-medium text-gray-900">
                   Total Demand (Year {compareYear})
                 </td>
-                {comparison.scenarios.map(scenarioData => (
-                  <td key={scenarioData.scenarioId} className="py-3 px-4 text-gray-700">
-                    {scenarioData.totalDemand?.toLocaleString() || 'N/A'}
+                {comparison.scenarios.map(scenario => (
+                  <td key={scenario.id} className="py-3 px-4 text-gray-700">
+                    {scenario.totalDemand?.toLocaleString() || 'N/A'}
                   </td>
                 ))}
               </tr>
@@ -163,9 +180,9 @@ const ComparisonView = ({ scenarios, selectedScenarioIds, onScenarioSelectionCha
                 <td className="py-3 px-4 font-medium text-gray-900">
                   Additional Consultants Required
                 </td>
-                {comparison.scenarios.map(scenarioData => (
-                  <td key={scenarioData.scenarioId} className="py-3 px-4 font-bold text-blue-600">
-                    +{scenarioData.additionalStaffRequired?.consultants || 0}
+                {comparison.scenarios.map(scenario => (
+                  <td key={scenario.id} className="py-3 px-4 font-bold text-blue-600">
+                    +{scenario.additionalStaffRequired?.consultants || 0}
                   </td>
                 ))}
               </tr>
@@ -175,9 +192,9 @@ const ComparisonView = ({ scenarios, selectedScenarioIds, onScenarioSelectionCha
                   <td className="py-3 px-4 font-medium text-gray-900">
                     Additional Non-Consultants Required
                   </td>
-                  {comparison.scenarios.map(scenarioData => (
-                    <td key={scenarioData.scenarioId} className="py-3 px-4 font-bold text-blue-600">
-                      +{scenarioData.additionalStaffRequired?.nonConsultants || 0}
+                  {comparison.scenarios.map(scenario => (
+                    <td key={scenario.id} className="py-3 px-4 font-bold text-blue-600">
+                      +{scenario.additionalStaffRequired?.nonConsultants || 0}
                     </td>
                   ))}
                 </tr>
@@ -185,9 +202,9 @@ const ComparisonView = ({ scenarios, selectedScenarioIds, onScenarioSelectionCha
 
               <tr>
                 <td className="py-3 px-4 font-medium text-gray-900">Capacity Gap</td>
-                {comparison.scenarios.map(scenarioData => (
-                  <td key={scenarioData.scenarioId} className="py-3 px-4 font-bold text-red-600">
-                    {scenarioData.capacityGap?.toLocaleString() || 0}
+                {comparison.scenarios.map(scenario => (
+                  <td key={scenario.id} className="py-3 px-4 font-bold text-red-600">
+                    {scenario.capacityGap?.toLocaleString() || 0}
                   </td>
                 ))}
               </tr>
@@ -203,8 +220,8 @@ const ComparisonView = ({ scenarios, selectedScenarioIds, onScenarioSelectionCha
         </h3>
         
         <div className="space-y-6">
-          {comparison.comparisonBySpecialty.map((specialtyData, idx) => (
-            <div key={idx} className="border-b border-gray-200 pb-6 last:border-0">
+          {comparison.comparisonBySpecialty.map((specialtyData) => (
+            <div key={specialtyData.specialty} className="border-b border-gray-200 pb-6 last:border-0">
               <h4 className="font-bold text-gray-900 mb-4">{specialtyData.specialty}</h4>
               
               <div className="overflow-x-auto">
@@ -214,47 +231,37 @@ const ComparisonView = ({ scenarios, selectedScenarioIds, onScenarioSelectionCha
                       <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Scenario</th>
                       <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Demand</th>
                       <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">
-                        {serviceType === 'outpatients' ? 'Consultants' : 'Staff'}
+                        Additional {serviceType === 'outpatients' ? 'Consultants' : 'Staff'}
                       </th>
                       {serviceType === 'outpatients' && (
-                        <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Non-Consultants</th>
+                        <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Additional Non-Consultants</th>
                       )}
-                      <th className="text-left py-2 px-3 text-sm font-semibold text-gray-700">Capacity Gap</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {comparison.scenarios.map(scenarioData => {
-                      const specialtyBreakdown = scenarioData.specialtyBreakdown?.find(
+                    {comparison.scenarios.map(scenario => {
+                      const specialtyBreakdown = scenario.specialtyBreakdown?.find(
                         s => s.name === specialtyData.specialty
                       );
                       
                       if (!specialtyBreakdown) return null;
 
                       return (
-                        <tr key={scenarioData.scenarioId} className="border-b border-gray-100">
+                        <tr key={`${specialtyData.specialty}-${scenario.id}`} className="border-b border-gray-100">
                           <td className="py-2 px-3 text-sm font-medium text-gray-900">
-                            {scenarioData.scenarioName}
+                            {scenario.name}
                           </td>
                           <td className="py-2 px-3 text-sm text-gray-700">
                             {specialtyBreakdown.demand?.toLocaleString() || 'N/A'}
                           </td>
                           <td className="py-2 px-3 text-sm font-semibold text-blue-600">
-                            {specialtyBreakdown.requiredStaff?.consultants || 0}
-                            {specialtyBreakdown.additionalStaff?.consultants > 0 && 
-                              ` (+${specialtyBreakdown.additionalStaff.consultants})`
-                            }
+                            +{specialtyBreakdown.additionalStaff?.consultants || 0}
                           </td>
                           {serviceType === 'outpatients' && (
                             <td className="py-2 px-3 text-sm font-semibold text-blue-600">
-                              {specialtyBreakdown.requiredStaff?.nonConsultants || 0}
-                              {specialtyBreakdown.additionalStaff?.nonConsultants > 0 && 
-                                ` (+${specialtyBreakdown.additionalStaff.nonConsultants})`
-                              }
+                              +{specialtyBreakdown.additionalStaff?.nonConsultants || 0}
                             </td>
                           )}
-                          <td className="py-2 px-3 text-sm font-semibold text-red-600">
-                            {specialtyBreakdown.capacityGap?.toLocaleString() || 0}
-                          </td>
                         </tr>
                       );
                     })}
