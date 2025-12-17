@@ -8,7 +8,7 @@ export default function PrivacyPolicy() {
         <div className="max-w-4xl mx-auto">
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">Privacy Policy</h1>
           <p className="text-gray-600 mb-4">
-            This is a placeholder Privacy Policy for HOPS. Replace with your final policy prior to
+            This is a placeholder Privacy Policy for Omnia. Replace with your final policy prior to
             production deployment.
           </p>
 

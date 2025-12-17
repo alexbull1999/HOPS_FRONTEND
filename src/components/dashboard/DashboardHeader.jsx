@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Activity, Upload, TrendingUp } from 'lucide-react';
+import Logo from '../common/Logo';
 import UserProfileDropdown from '../common/UserProfileDropdown';
 import TrustSwitcher from '../common/TrustSwitcher';
 import DateRangeFilter from './DateRangeFilter';
@@ -30,15 +31,7 @@ const DashboardHeader = ({
         {/* Top Row: Logo and Main Navigation */}
         <div className="flex items-center justify-between py-4 border-b border-gray-100">
           {/* Logo */}
-          <div className="flex items-center gap-4">
-            <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-              <Activity className="text-white" size={24} />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">HOPS</h1>
-              <p className="text-xs text-gray-500">Hospital Operations Performance System</p>
-            </div>
-          </div>
+          <Logo size="small" showText={true} />
 
           {/* Main Navigation Links */}
           <nav className="flex items-center gap-1">

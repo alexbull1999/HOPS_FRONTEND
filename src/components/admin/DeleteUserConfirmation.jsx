@@ -5,7 +5,7 @@ export default function DeleteUserConfirmation({ user, onClose, onConfirm, isLoa
   const actionTitle = isMembership ? 'Revoke User Access' : 'Cancel Invite';
   const actionVerb = isMembership ? 'revoke access for' : 'cancel the invite for';
   const warningText = isMembership 
-    ? 'This user will immediately lose access to the HOPS platform. This action cannot be undone, but you can re-invite them later if needed.'
+    ? 'This user will immediately lose access to the Omnia platform. This action cannot be undone, but you can re-invite them later if needed.'
     : 'This pending invite will be canceled. The user will not be able to access the platform unless invited again.';
 
   return (

@@ -6,7 +6,7 @@ export default function Testimonials() {
       name: 'St. Thomas\' Hospital',
       role: 'NHS Foundation Trust',
       quote:
-        'HOPS gives our clinical leaders a single, trusted view to make faster, better decisions.',
+        'Omnia gives our clinical leaders a single, trusted view to make faster, better decisions.',
       logo: '/tbd.png',
       image: '/tbd.jpg',
     },

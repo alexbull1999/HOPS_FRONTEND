@@ -6,7 +6,7 @@ export default function CallToAction() {
           Ready to transform your hospital?
         </h2>
         <p className="text-gray-700 mb-8">
-          See how HOPS unifies job plans, patient activity and demand forecasts into one
+          See how Omnia unifies job plans, patient activity and demand forecasts into one
           actionable view.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">

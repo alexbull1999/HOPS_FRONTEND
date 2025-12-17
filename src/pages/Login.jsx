@@ -21,8 +21,8 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center p-6">
       <div className="max-w-md w-full space-y-6">
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome to HOPS</h1>
-          <p className="text-sm text-gray-600">Hospital Operations Performance System</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome to Omnia</h1>
+          <p className="text-sm text-gray-600">Healthcare Operations Management</p>
         </div>
         
         <div className="border-t border-gray-200 pt-6">

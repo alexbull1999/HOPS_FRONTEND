@@ -33,10 +33,10 @@ export default function Benefits() {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-            Why leading NHS Trusts choose HOPS
+            Why leading NHS Trusts choose Omnia
           </h2>
           <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-            Beyond traditional performance management, HOPS delivers tangible financial 
+            Beyond traditional performance management, Omnia delivers tangible financial 
             and operational benefits that transform hospital operations.
           </p>
         </div>
@@ -65,7 +65,7 @@ export default function Benefits() {
           </div>
           
           <p className="text-lg md:text-xl text-gray-700 mb-10">
-            HOPS was created by a team that deeply understands NHS operations and the challenges 
+            Omnia was created by a team that deeply understands NHS operations and the challenges 
             facing hospital management today.
           </p>
           

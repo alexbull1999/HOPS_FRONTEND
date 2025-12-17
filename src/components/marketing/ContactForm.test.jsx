@@ -14,7 +14,7 @@ describe('ContactForm (smoke)', () => {
     );
     fireEvent.change(
       screen.getByPlaceholderText(/How can we help\?/i),
-      { target: { value: 'Looking to pilot HOPS in two specialties.' } }
+      { target: { value: 'Looking to pilot Omnia in two specialties.' } }
     );
 
     fireEvent.click(screen.getByRole('button', { name: /send message/i }));
