@@ -4,9 +4,9 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
-            <div className="text-white font-semibold text-lg mb-3">HOPS</div>
+            <div className="text-white font-semibold text-lg mb-3">Omnia</div>
             <p className="text-sm text-gray-400">
-              Hospital Operations Performance System. Built with clinicians for clinicians.
+              Healthcare Operations Management. Built with clinicians for clinicians.
             </p>
           </div>
           <div>
@@ -32,7 +32,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="border-t border-gray-800 mt-10 pt-6 text-sm text-gray-400">
-          © {new Date().getFullYear()} HOPS. All rights reserved.
+          © {new Date().getFullYear()} Omnia. All rights reserved.
         </div>
       </div>
     </footer>

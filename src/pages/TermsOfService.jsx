@@ -8,7 +8,7 @@ export default function TermsOfService() {
         <div className="max-w-4xl mx-auto">
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">Terms of Service</h1>
           <p className="text-gray-600 mb-4">
-            These are placeholder Terms of Service for HOPS. Replace with your final terms prior to
+            These are placeholder Terms of Service for Omnia. Replace with your final terms prior to
             production deployment.
           </p>
 
@@ -16,8 +16,8 @@ export default function TermsOfService() {
             <section>
               <h2 className="text-xl font-semibold text-gray-900 mb-2">Use of Service</h2>
               <p>
-                The HOPS marketing site is provided for informational purposes only. Access to the
-                HOPS product is governed by a separate agreement.
+                The Omnia marketing site is provided for informational purposes only. Access to the
+                Omnia product is governed by a separate agreement.
               </p>
             </section>
             <section>

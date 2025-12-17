@@ -38,7 +38,7 @@ export default function Upload() {
                 <h1 className="text-2xl font-bold text-gray-900">Upload Data</h1>
               </div>
               <p className="text-gray-600 max-w-3xl">
-                Upload your hospital data to HOPS. We support Job Planning, EPR (Electronic Patient Records), 
+                Upload your hospital data to Omnia. We support Job Planning, EPR (Electronic Patient Records), 
                 and Demand Forecasting data in CSV or Excel formats.
               </p>
             </div>

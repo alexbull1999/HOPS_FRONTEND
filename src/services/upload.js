@@ -3,7 +3,7 @@ import { logger } from '../utils/logger';
 
 /**
  * Upload Service
- * Handles file uploads for different data types in HOPS
+ * Handles file uploads for different data types in Omnia
  * Supports: Demand Forecasting, Job Planning (Format 1 & 2), EPR Outpatients, EPR Theatres
  */
 

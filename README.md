@@ -1,8 +1,8 @@
-# HOPS Frontend
+# Omnia Frontend
 
 [![Azure Static Web Apps CI/CD](https://github.com/alexbull1999/HOPS_FRONTEND/actions/workflows/azure-static-web-apps-mango-bush-079525710.yml/badge.svg)](https://github.com/alexbull1999/HOPS_FRONTEND/actions)
 
-Hospital Operations Performance System - Frontend Application
+Omnia - Healthcare Operations Management - Frontend Application
 
 ## 🚀 Live Site
 

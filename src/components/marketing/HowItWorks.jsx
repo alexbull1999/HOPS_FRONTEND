@@ -10,7 +10,7 @@ export default function HowItWorks() {
     {
       icon: Zap,
       title: 'Automatic Processing',
-      description: 'HOPS intelligently combines your data sources, validates accuracy, and identifies patterns using advanced analytics.',
+      description: 'Omnia intelligently combines your data sources, validates accuracy, and identifies patterns using advanced analytics.',
     },
     {
       icon: LineChart,
@@ -32,7 +32,7 @@ export default function HowItWorks() {
             From data to decisions in minutes
           </h2>
           <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-            HOPS streamlines the entire process of performance management, 
+            Omnia streamlines the entire process of performance management, 
             turning months of manual analysis into real-time insights.
           </p>
         </div>
@@ -74,11 +74,11 @@ export default function HowItWorks() {
         {/* Dashboard Preview */}
         <div className="mt-16 bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-8 lg:p-12 text-center text-white">
           <h3 className="text-2xl font-bold mb-4">
-            See HOPS in action
+            See Omnia in action
           </h3>
           <p className="text-lg mb-8 text-blue-100 max-w-2xl mx-auto">
             Watch how Guy's and St Thomas' NHS Foundation Trust saved £3.2M annually 
-            and reduced outpatient waiting times by 18% using HOPS.
+            and reduced outpatient waiting times by 18% using Omnia.
           </p>
           <div className="bg-white/10 backdrop-blur-sm rounded-xl p-8 max-w-3xl mx-auto">
             <div className="aspect-video bg-black/20 rounded-lg flex items-center justify-center">

@@ -49,7 +49,7 @@ import {
               Unlock your hospital's full potential
             </h2>
             <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-              HOPS brings together previously siloed data sources to provide unprecedented visibility 
+              Omnia brings together previously siloed data sources to provide unprecedented visibility 
               into hospital operations, helping you optimize performance and maximize funding.
             </p>
           </div>

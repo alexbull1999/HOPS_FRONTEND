@@ -22,7 +22,7 @@ export default function Hero() {
           
           {/* Subheading */}
           <p className="text-xl text-gray-600 mb-10 max-w-3xl mx-auto leading-relaxed">
-            HOPS brings together job planning, patient activity, and demand forecasting 
+            Omnia brings together job planning, patient activity, and demand forecasting 
             data to help NHS Trusts optimize performance, reduce waiting times, and 
             deliver better patient care.
           </p>
