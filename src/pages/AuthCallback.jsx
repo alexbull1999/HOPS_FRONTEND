@@ -83,21 +83,21 @@ export default function AuthCallback() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6">
+      <div className="min-h-screen flex items-center justify-center p-6 bg-gray-50">
         <div className="max-w-md w-full space-y-6">
-          <h1 className="text-2xl font-semibold text-red-600">Authentication Failed</h1>
+          <h1 className="text-3xl font-bold text-red-600 tracking-tight">Authentication Failed</h1>
           <ErrorMessage>{error}</ErrorMessage>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-gray-600 leading-relaxed">
             We couldn't complete your sign-in. This could be due to:
           </p>
-          <ul className="text-sm text-gray-600 list-disc list-inside space-y-1">
+          <ul className="text-sm text-gray-600 list-disc list-inside space-y-2">
             <li>Backend server is not responding</li>
             <li>Invalid or expired token</li>
             <li>Network connectivity issues</li>
           </ul>
           <button
             onClick={() => navigate('/login', { replace: true })}
-            className="w-full rounded-md bg-blue-600 text-white py-2 px-4 hover:bg-blue-700"
+            className="w-full btn-primary"
           >
             Return to Login
           </button>
@@ -107,12 +107,12 @@ export default function AuthCallback() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 w-full">
-      <div className="w-full max-w-md space-y-4">
-        <div className="text-gray-700">
+    <div className="min-h-screen flex items-center justify-center p-6 w-full bg-gray-50">
+      <div className="w-full max-w-md space-y-5 text-center">
+        <div className="text-xl font-semibold text-gray-900 tracking-tight">
           {isProcessing ? 'Completing sign-in...' : 'Redirecting...'}
         </div>
-        <div className="text-xs text-gray-500">
+        <div className="text-sm text-gray-500">
           Please wait while we verify your credentials.
         </div>
       </div>

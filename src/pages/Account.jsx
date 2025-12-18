@@ -52,20 +52,20 @@ export default function Account() {
       <Navigation />
       
       {/* Account Header */}
-      <div className="pt-24 pb-8 bg-white border-b border-gray-200">
+      <div className="pt-28 pb-10 bg-white border-b border-gray-100 shadow-xs">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-5">
             {/* Large Avatar */}
-            <div className="w-20 h-20 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold text-2xl">
+            <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-primary-600 to-primary-700 text-white flex items-center justify-center font-bold text-3xl shadow-lg">
               {user?.name ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 
                user?.email ? user.email[0].toUpperCase() : 'U'}
             </div>
             
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">
+              <h1 className="text-4xl font-bold text-gray-900 tracking-tight">
                 {user?.name || 'My Account'}
               </h1>
-              <p className="text-gray-600 mt-1">
+              <p className="text-gray-600 mt-2 font-light">
                 Manage your account information and settings
               </p>
             </div>
@@ -74,23 +74,23 @@ export default function Account() {
       </div>
 
       {/* Account Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {/* Account Information Card */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
-            <h2 className="text-lg font-semibold text-gray-900">Account Information</h2>
+        <div className="card overflow-hidden">
+          <div className="px-8 py-5 border-b border-gray-100 bg-gray-50">
+            <h2 className="text-xl font-bold text-gray-900 tracking-tight">Account Information</h2>
           </div>
           
-          <div className="p-6">
-            <dl className="space-y-6">
+          <div className="p-8">
+            <dl className="space-y-7">
               {infoItems.map((item) => (
-                <div key={item.label} className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
-                    <item.icon className="h-5 w-5 text-blue-600" />
+                <div key={item.label} className="flex items-start gap-5">
+                  <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-primary-50 flex items-center justify-center shadow-xs">
+                    <item.icon className="h-6 w-6 text-primary-600" strokeWidth={2} />
                   </div>
                   <div className="flex-grow">
-                    <dt className="text-sm font-medium text-gray-500">{item.label}</dt>
-                    <dd className="mt-1 text-base text-gray-900">{item.value}</dd>
+                    <dt className="text-sm font-semibold text-gray-500 uppercase tracking-wide">{item.label}</dt>
+                    <dd className="mt-2 text-base text-gray-900 font-medium">{item.value}</dd>
                   </div>
                 </div>
               ))}
@@ -99,21 +99,21 @@ export default function Account() {
         </div>
 
         {/* Authentication Status Card */}
-        <div className="mt-6 bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
-            <h2 className="text-lg font-semibold text-gray-900">Authentication Status</h2>
+        <div className="mt-8 card overflow-hidden">
+          <div className="px-8 py-5 border-b border-gray-100 bg-gray-50">
+            <h2 className="text-xl font-bold text-gray-900 tracking-tight">Authentication Status</h2>
           </div>
           
-          <div className="p-6">
-            <div className="flex items-center gap-3">
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
-                <CheckCircle2 className="h-6 w-6 text-green-600" />
+          <div className="p-8">
+            <div className="flex items-center gap-4">
+              <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-green-50 flex items-center justify-center shadow-xs">
+                <CheckCircle2 className="h-7 w-7 text-green-600" strokeWidth={2} />
               </div>
               <div>
-                <p className="text-sm font-medium text-gray-900">
+                <p className="text-base font-semibold text-gray-900">
                   Signed in with Microsoft Entra ID
                 </p>
-                <p className="text-sm text-gray-500 mt-0.5">
+                <p className="text-sm text-gray-500 mt-1 leading-relaxed">
                   Your account is secured with enterprise authentication
                 </p>
               </div>

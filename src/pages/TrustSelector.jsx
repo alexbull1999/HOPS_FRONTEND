@@ -37,16 +37,16 @@ export default function TrustSelector() {
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="max-w-2xl w-full">
-        <div className="bg-white rounded-lg shadow-lg p-8">
+        <div className="card p-10">
           {/* Header */}
-          <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Building2 className="text-blue-600" size={32} />
+          <div className="text-center mb-10">
+            <div className="w-20 h-20 bg-primary-50 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xs">
+              <Building2 className="text-primary-600" size={36} strokeWidth={2} />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">
+            <h1 className="text-3xl font-bold text-gray-900 mb-3 tracking-tight">
               Select Your Trust
             </h1>
-            <p className="text-gray-600">
+            <p className="text-gray-600 leading-relaxed">
               Welcome, {user?.given_name || user?.name}! You have access to multiple trusts.
               <br />
               Please select which trust you'd like to view.
@@ -54,31 +54,31 @@ export default function TrustSelector() {
           </div>
 
           {/* Trust List */}
-          <div className="space-y-3">
+          <div className="space-y-4">
             {memberships.map((membership) => (
               <button
                 key={membership.trust_id}
                 onClick={() => handleSelectTrust(membership.trust_id)}
-                className="w-full bg-white border-2 border-gray-200 rounded-lg p-4 hover:border-blue-500 hover:bg-blue-50 transition-all text-left group"
+                className="w-full bg-white border-2 border-gray-100 rounded-2xl p-5 hover:border-primary-300 hover:bg-primary-50 transition-all duration-200 text-left group shadow-xs hover:shadow-md"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center group-hover:bg-blue-200 transition-colors">
-                      <Building2 className="text-blue-600" size={24} />
+                    <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center group-hover:bg-primary-100 transition-colors shadow-xs">
+                      <Building2 className="text-primary-600" size={26} strokeWidth={2} />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900 text-lg">
+                      <h3 className="font-semibold text-gray-900 text-lg tracking-tight">
                         {membership.trust_name}
                       </h3>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className={`text-xs px-2 py-1 rounded-full ${
+                      <div className="flex items-center gap-2 mt-2">
+                        <span className={`text-xs font-medium px-3 py-1 rounded-xl ${
                           membership.role === 'ADMIN' 
                             ? 'bg-purple-100 text-purple-700'
                             : 'bg-gray-100 text-gray-700'
                         }`}>
                           {membership.role}
                         </span>
-                        <span className={`text-xs px-2 py-1 rounded-full ${
+                        <span className={`text-xs font-medium px-3 py-1 rounded-xl ${
                           membership.status === 'ACTIVE'
                             ? 'bg-green-100 text-green-700'
                             : 'bg-gray-100 text-gray-700'
@@ -89,8 +89,9 @@ export default function TrustSelector() {
                     </div>
                   </div>
                   <ChevronRight 
-                    className="text-gray-400 group-hover:text-blue-600 transition-colors" 
+                    className="text-gray-400 group-hover:text-primary-600 transition-colors" 
                     size={24} 
+                    strokeWidth={2}
                   />
                 </div>
               </button>
@@ -98,7 +99,7 @@ export default function TrustSelector() {
           </div>
 
           {/* Footer Note */}
-          <div className="mt-6 text-center text-sm text-gray-500">
+          <div className="mt-8 text-center text-sm text-gray-500">
             You can switch between trusts at any time from the dashboard.
           </div>
         </div>

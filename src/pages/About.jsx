@@ -1,14 +1,27 @@
 import Navigation from '../components/marketing/Navigation';
 import Footer from '../components/marketing/Footer';
-import Benefits from '../components/marketing/Benefits';
+import BenefitsCards from '../components/marketing/BenefitsCards';
+import TeamSection from '../components/marketing/TeamSection';
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-white">
+    <div className="snap-container">
       <Navigation />
-      <div className="pt-16" />
-      <Benefits />
-      <Footer />
-    </main>
+      
+      {/* Section 1: Why Leading NHS Trusts Choose Omnia */}
+      <div className="snap-section bg-white">
+        <BenefitsCards />
+      </div>
+      
+      {/* Section 2: Built by Healthcare Insiders - Team */}
+      <div className="snap-section bg-white">
+        <TeamSection />
+      </div>
+      
+      {/* Footer - no snap, scrollable naturally */}
+      <div className="no-snap bg-white">
+        <Footer />
+      </div>
+    </div>
   );
 }

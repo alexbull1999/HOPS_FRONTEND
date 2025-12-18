@@ -5,14 +5,14 @@ on:
     branches:
       - '**'  # Run on all branches
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [closed]  # Only run on PR close for cleanup
     branches:
       - main
 
 jobs:
   # Job 1: Run tests and build (runs on all branches)
   build_and_test:
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    if: github.event_name == 'push'  # Only run on push events
     runs-on: ubuntu-latest
     name: Build and Test
     steps:
@@ -48,7 +48,7 @@ jobs:
   # Job 2: Deploy to Azure (only on main branch after tests pass)
   deploy:
     needs: build_and_test  # This ensures deploy only runs if build_and_test succeeds
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'  # Only deploy on push to main
     runs-on: ubuntu-latest
     name: Deploy to Azure
     steps:

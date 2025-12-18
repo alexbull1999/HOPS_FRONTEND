@@ -29,34 +29,34 @@ const MetricCard = ({
   return (
     <div 
       onClick={onClick}
-      className={`bg-white border border-gray-200 rounded-lg ${
-        size === 'small' ? 'p-3' : 'p-4'
+      className={`bg-white border border-gray-100 rounded-2xl shadow-xs ${
+        size === 'small' ? 'p-4' : 'p-5'
       } ${
-        onClick ? 'cursor-pointer hover:shadow-lg hover:border-blue-300 transition-all' : ''
+        onClick ? 'cursor-pointer hover:shadow-lg hover:border-primary-200 transition-all duration-200 ease-smooth hover:-translate-y-0.5' : ''
       }`}
     >
-      <div className="text-sm text-gray-600 mb-2">{label}</div>
+      <div className="text-sm font-medium text-gray-600 mb-3">{label}</div>
       
       <div className="flex items-end justify-between">
         <div>
-          <div className={`${size === 'small' ? 'text-2xl' : 'text-3xl'} font-bold text-gray-900`}>
+          <div className={`${size === 'small' ? 'text-2xl' : 'text-3xl'} font-bold text-gray-900 tracking-tight`}>
             {actual !== null && actual !== undefined ? actual.toFixed(1) : '-'}
           </div>
           {target !== null && target !== undefined && (
-            <div className="text-xs text-gray-500 mt-1">
+            <div className="text-xs text-gray-500 mt-1.5 font-medium">
               Target: {target.toFixed(1)}
             </div>
           )}
         </div>
         
-        <div className={`${colorClasses.text} ${colorClasses.bg} px-2 py-1 rounded text-sm font-semibold flex items-center gap-1`}>
-          {variance > 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+        <div className={`${colorClasses.text} ${colorClasses.bg} px-3 py-1.5 rounded-xl text-sm font-semibold flex items-center gap-1.5`}>
+          {variance > 0 ? <TrendingUp size={16} strokeWidth={2.5} /> : <TrendingDown size={16} strokeWidth={2.5} />}
           {formatVariance(variance, 1)}
         </div>
       </div>
       
       {onClick && (
-        <div className="text-xs text-blue-600 mt-2">Click to view trend</div>
+        <div className="text-xs text-primary-600 mt-3 font-medium">Click to view trend</div>
       )}
     </div>
   );

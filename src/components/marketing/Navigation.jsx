@@ -55,23 +55,23 @@ export default function Navigation() {
         </div>
       )}
       
-      <nav className={`fixed w-full bg-white/95 backdrop-blur-sm border-b border-gray-100 z-40 ${logoutError ? 'top-10' : 'top-0'}`}>
+      <nav className={`fixed w-full bg-white/80 backdrop-blur-md border-b border-gray-100 z-40 ${logoutError ? 'top-10' : 'top-0'} shadow-xs`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex items-center justify-between h-18">
           {/* Logo */}
           <Logo size="small" />
           
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
-            <div className="flex items-center gap-6">
+          <div className="hidden md:flex items-center gap-10">
+            <div className="flex items-center gap-8">
               {navLinks.map((link) => (
                 <NavLink
                   key={link.name}
                   to={link.href}
                   className={({ isActive }) =>
-                    `font-medium transition-colors ${
+                    `font-medium transition-colors duration-200 ${
                       isActive
-                        ? 'text-blue-700 border-b-2 border-blue-700 pb-0.5'
+                        ? 'text-primary-700 border-b-2 border-primary-700 pb-1'
                         : 'text-gray-600 hover:text-gray-900'
                     }`
                   }
@@ -88,7 +88,7 @@ export default function Navigation() {
             ) : (
               <a
                 href="/login"
-                className="ml-4 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                className="ml-4 px-5 py-2.5 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-all duration-200 shadow-sm hover:shadow-md"
               >
                 Login
               </a>
@@ -98,7 +98,7 @@ export default function Navigation() {
           {/* Mobile menu button */}
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-gray-100"
+            className="md:hidden p-2 rounded-xl hover:bg-gray-100 transition-colors duration-200"
           >
             {isMenuOpen ? (
               <X className="h-6 w-6 text-gray-600" />
@@ -111,15 +111,15 @@ export default function Navigation() {
       
       {/* Mobile Navigation */}
       {isMenuOpen && (
-        <div className="md:hidden bg-white border-b border-gray-100">
-          <div className="px-4 pt-2 pb-3 space-y-1">
+        <div className="md:hidden bg-white border-b border-gray-100 shadow-lg">
+          <div className="px-4 pt-2 pb-4 space-y-1">
             {navLinks.map((link) => (
               <NavLink
                 key={link.name}
                 to={link.href}
                 className={({ isActive }) =>
-                  `block px-3 py-2 rounded-md font-medium ${
-                    isActive ? 'text-blue-700 bg-blue-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                  `block px-4 py-3 rounded-xl font-medium transition-colors duration-200 ${
+                    isActive ? 'text-primary-700 bg-primary-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                   }`
                 }
                 onClick={() => setIsMenuOpen(false)}
@@ -133,8 +133,8 @@ export default function Navigation() {
                 <NavLink
                   to="/account"
                   className={({ isActive }) =>
-                    `block px-3 py-2 rounded-md font-medium ${
-                      isActive ? 'text-blue-700 bg-blue-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                    `block px-4 py-3 rounded-xl font-medium transition-colors duration-200 ${
+                      isActive ? 'text-primary-700 bg-primary-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                     }`
                   }
                   onClick={() => setIsMenuOpen(false)}
@@ -143,7 +143,7 @@ export default function Navigation() {
                 </NavLink>
                 <button
                   onClick={() => { setIsMenuOpen(false); handleLogout(); }}
-                  className="block w-full mt-2 px-3 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 text-center"
+                  className="block w-full mt-3 px-4 py-3 bg-gray-100 text-gray-800 rounded-xl font-semibold hover:bg-gray-200 text-center transition-colors duration-200"
                 >
                   Logout
                 </button>
@@ -151,7 +151,7 @@ export default function Navigation() {
             ) : (
               <a
                 href="/login"
-                className="block w-full mt-2 px-3 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 text-center"
+                className="block w-full mt-3 px-4 py-3 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 text-center transition-colors duration-200 shadow-sm"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Login
