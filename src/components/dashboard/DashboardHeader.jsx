@@ -26,7 +26,7 @@ const DashboardHeader = ({
   const isActive = (path) => location.pathname === path;
 
   return (
-    <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+    <div className="bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-10 shadow-xs">
       <div className="max-w-7xl mx-auto px-6">
         {/* Top Row: Logo and Main Navigation */}
         <div className="flex items-center justify-between py-4 border-b border-gray-100">
@@ -34,50 +34,50 @@ const DashboardHeader = ({
           <Logo size="small" showText={true} />
 
           {/* Main Navigation Links */}
-          <nav className="flex items-center gap-1">
+          <nav className="flex items-center gap-2">
             <Link
               to="/dashboard"
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
                 isActive('/dashboard')
-                  ? 'bg-blue-50 text-blue-600'
+                  ? 'bg-primary-50 text-primary-700 shadow-xs'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
               <div className="flex items-center gap-2">
-                <Activity size={16} />
+                <Activity size={18} strokeWidth={2} />
                 Dashboard
               </div>
             </Link>
             <Link
               to="/upload"
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
                 isActive('/upload')
-                  ? 'bg-blue-50 text-blue-600'
+                  ? 'bg-primary-50 text-primary-700 shadow-xs'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
               <div className="flex items-center gap-2">
-                <Upload size={16} />
+                <Upload size={18} strokeWidth={2} />
                 Upload
               </div>
             </Link>
             <Link
               to="/forecasting"
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
                 isActive('/forecasting')
-                  ? 'bg-blue-50 text-blue-600'
+                  ? 'bg-primary-50 text-primary-700 shadow-xs'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
               <div className="flex items-center gap-2">
-                <TrendingUp size={16} />
+                <TrendingUp size={18} strokeWidth={2} />
                 Forecasting
               </div>
             </Link>
           </nav>
 
           {/* Trust Switcher and User Profile */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <TrustSwitcher />
             <UserProfileDropdown />
           </div>
@@ -85,12 +85,12 @@ const DashboardHeader = ({
 
         {/* Bottom Row: Tab Navigation and Filters (only show if activeTab is provided) */}
         {activeTab && onTabChange && (
-          <div className="flex items-center justify-between py-3">
+          <div className="flex items-center justify-between py-4">
             {/* Tab Navigation */}
-            <div className="flex bg-gray-100 rounded-lg p-1">
+            <div className="flex bg-gray-100 rounded-xl p-1.5">
               <button
                 onClick={() => onTabChange(TABS.OUTPATIENTS)}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
                   activeTab === TABS.OUTPATIENTS
                     ? 'bg-white text-gray-900 shadow-sm'
                     : 'text-gray-600 hover:text-gray-900'
@@ -100,7 +100,7 @@ const DashboardHeader = ({
               </button>
               <button
                 onClick={() => onTabChange(TABS.THEATRES)}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
                   activeTab === TABS.THEATRES
                     ? 'bg-white text-gray-900 shadow-sm'
                     : 'text-gray-600 hover:text-gray-900'

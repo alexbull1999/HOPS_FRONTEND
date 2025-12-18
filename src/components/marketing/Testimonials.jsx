@@ -29,29 +29,29 @@ export default function Testimonials() {
   ];
 
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">What our partners say</h2>
-          <p className="text-gray-600">Early feedback from clinical and operational leaders</p>
+    <section className="w-full px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+      <div className="max-w-7xl mx-auto w-full">
+        <div className="text-center mb-10">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 tracking-tight">What our partners say</h2>
+          <p className="text-lg text-gray-600 font-light">Early feedback from clinical and operational leaders</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {testimonials.map((t, i) => (
-            <div key={i} className="bg-gray-50 rounded-2xl p-8 border border-gray-200">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-full overflow-hidden bg-gray-200">
+            <div key={i} className="bg-gray-50 rounded-2xl p-6 border border-gray-200 shadow-xs hover:shadow-md transition-all duration-200">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200">
                   <img src={t.image} alt={t.name} className="w-full h-full object-cover" />
                 </div>
                 <div className="">
-                  <div className="font-semibold text-gray-900">{t.name}</div>
-                  <div className="text-sm text-gray-600">{t.role}</div>
+                  <div className="font-semibold text-gray-900 text-sm">{t.name}</div>
+                  <div className="text-xs text-gray-600">{t.role}</div>
                 </div>
-                <img src={t.logo} alt="logo" className="h-8 ml-auto w-auto object-contain" />
+                <img src={t.logo} alt="logo" className="h-6 ml-auto w-auto object-contain" />
               </div>
               <div className="relative">
-                <Quote className="w-6 h-6 text-blue-600 absolute -top-2 -left-2" />
-                <p className="text-gray-700 pl-6">{`"${t.quote}"`}</p>
+                <Quote className="w-5 h-5 text-primary-600 absolute -top-2 -left-2" strokeWidth={2} />
+                <p className="text-sm text-gray-700 pl-5 leading-relaxed">{`"${t.quote}"`}</p>
               </div>
             </div>
           ))}

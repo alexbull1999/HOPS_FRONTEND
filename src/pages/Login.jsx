@@ -18,20 +18,20 @@ export default function Login() {
   }, [isAuthenticated, navigate]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6">
-      <div className="max-w-md w-full space-y-6">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-gray-50">
+      <div className="max-w-md w-full space-y-8">
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome to Omnia</h1>
-          <p className="text-sm text-gray-600">Healthcare Operations Management</p>
+          <h1 className="text-4xl font-bold text-gray-900 mb-3 tracking-tight">Welcome to Omnia</h1>
+          <p className="text-base text-gray-600 font-light">Healthcare Operations Management</p>
         </div>
         
-        <div className="border-t border-gray-200 pt-6">
-          <p className="text-sm text-gray-600 mb-4">
+        <div className="card p-8 space-y-6">
+          <p className="text-sm text-gray-600 leading-relaxed">
             Sign in with your Microsoft account to continue.
           </p>
           
           {error && (
-            <div className="mb-4">
+            <div>
               <ErrorMessage>{error?.message || error}</ErrorMessage>
             </div>
           )}
@@ -39,12 +39,12 @@ export default function Login() {
           <button
             onClick={login}
             disabled={loading}
-            className="w-full rounded-md bg-blue-600 text-white py-3 px-4 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
+            className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? 'Redirecting to Microsoft...' : 'Sign in with Microsoft'}
           </button>
           
-          <p className="text-xs text-gray-500 mt-4 text-center">
+          <p className="text-xs text-gray-500 text-center leading-relaxed">
             By signing in, you agree to our Terms of Service and Privacy Policy.
           </p>
         </div>

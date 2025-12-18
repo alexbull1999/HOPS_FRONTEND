@@ -17,23 +17,23 @@ const ConsultantRow = ({ consultant, onClick, activeTab }) => {
   return (
     <div 
       onClick={onClick}
-      className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-lg transition-all cursor-pointer mb-3"
+      className="bg-white border border-gray-100 rounded-2xl p-5 hover:shadow-lg hover:border-primary-200 transition-all duration-200 cursor-pointer mb-4 hover:-translate-y-0.5 shadow-xs"
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-            <Users className="text-purple-600" size={20} />
+      <div className="flex items-center justify-between mb-5">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center shadow-xs">
+            <Users className="text-purple-600" size={22} strokeWidth={2} />
           </div>
           <div>
-            <h3 className="text-base font-bold text-gray-900">{consultant.name}</h3>
+            <h3 className="text-base font-semibold text-gray-900 tracking-tight">{consultant.name}</h3>
           </div>
         </div>
-        <ChevronRight className="text-gray-400" size={20} />
+        <ChevronRight className="text-gray-400" size={22} strokeWidth={2} />
       </div>
       
       {/* Metrics Grid */}
-      <div className="grid grid-cols-6 gap-3">
+      <div className="grid grid-cols-6 gap-4">
         {metricKeys.map(key => {
           const metric = metrics[key];
           const label = getMetricLabel(key, activeTab);
@@ -42,8 +42,8 @@ const ConsultantRow = ({ consultant, onClick, activeTab }) => {
           
           return (
             <div key={key} className="text-center">
-              <div className="text-xs text-gray-500 mb-1">{shortLabel}</div>
-              <div className={`text-base font-bold ${colorClasses.text}`}>
+              <div className="text-xs text-gray-500 mb-1.5 font-medium">{shortLabel}</div>
+              <div className={`text-base font-bold tracking-tight ${colorClasses.text}`}>
                 {key.includes('Done') || key.includes('Sessions')
                   ? `${metric.actual}/${metric.planned}` 
                   : metric.actual?.toFixed(1) || '-'

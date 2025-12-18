@@ -14,19 +14,19 @@ const Card = ({
   onClick, 
   padding = 'medium' 
 }) => {
-  const baseClasses = 'bg-white border border-gray-200 rounded-lg';
+  const baseClasses = 'bg-white border border-gray-100 rounded-2xl shadow-xs';
   
   const variantClasses = {
     default: '',
-    highlighted: 'border-blue-300 shadow-sm',
-    clickable: 'cursor-pointer hover:shadow-lg hover:border-blue-300 transition-all'
+    highlighted: 'border-primary-200 shadow-md ring-1 ring-primary-100',
+    clickable: 'cursor-pointer hover:shadow-lg hover:border-primary-200 transition-all duration-200 ease-smooth hover:-translate-y-0.5'
   };
 
   const paddingClasses = {
     none: '',
-    small: 'p-3',
-    medium: 'p-4',
-    large: 'p-6'
+    small: 'p-4',
+    medium: 'p-5',
+    large: 'p-8'
   };
 
   const classes = [
@@ -49,7 +49,7 @@ const Card = ({
  */
 export const CardHeader = ({ children, className = '' }) => {
   return (
-    <div className={`border-b border-gray-200 pb-3 mb-4 ${className}`}>
+    <div className={`border-b border-gray-100 pb-4 mb-5 ${className}`}>
       {children}
     </div>
   );
@@ -60,7 +60,7 @@ export const CardHeader = ({ children, className = '' }) => {
  */
 export const CardTitle = ({ children, className = '' }) => {
   return (
-    <h3 className={`text-lg font-bold text-gray-900 ${className}`}>
+    <h3 className={`text-lg font-semibold text-gray-900 tracking-tight ${className}`}>
       {children}
     </h3>
   );
@@ -82,7 +82,7 @@ export const CardContent = ({ children, className = '' }) => {
  */
 export const CardFooter = ({ children, className = '' }) => {
   return (
-    <div className={`border-t border-gray-200 pt-3 mt-4 ${className}`}>
+    <div className={`border-t border-gray-100 pt-4 mt-5 ${className}`}>
       {children}
     </div>
   );
