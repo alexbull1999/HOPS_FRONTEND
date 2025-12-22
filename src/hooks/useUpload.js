@@ -4,11 +4,13 @@ import {
   uploadJobPlanning,
   uploadEPROutpatients,
   uploadEPRTheatres,
+  uploadActivityPlanning,
   validateFileWithBackend,
   getUploadHistory,
   DATA_TYPES,
 } from '../services/upload';
 import { logger } from '../utils/logger';
+import { useAuth } from '../context/AuthContext';
 
 /**
  * Hook for uploading files based on data type
@@ -18,6 +20,8 @@ import { logger } from '../utils/logger';
  * @returns {Object} Mutation object with mutate, isLoading, isError, isSuccess, etc.
  */
 export const useUploadFile = (dataType, options = {}) => {
+  const { selectedTrustId } = useAuth();
+
   return useMutation({
     mutationFn: async ({ file, replaceExisting = false }) => {
       logger.log(`Starting upload for ${dataType}:`, file.name);
@@ -38,6 +42,13 @@ export const useUploadFile = (dataType, options = {}) => {
         
         case DATA_TYPES.EPR_THEATRES:
           return await uploadEPRTheatres(file, replaceExisting);
+        
+        case DATA_TYPES.ACTIVITY_PLANNING:
+          // Activity Planning requires trust_id
+          if (!selectedTrustId) {
+            throw new Error('Trust ID is required for Activity Planning upload. Please select a trust.');
+          }
+          return await uploadActivityPlanning(file, selectedTrustId);
         
         default:
           throw new Error(`Unknown data type: ${dataType}`);

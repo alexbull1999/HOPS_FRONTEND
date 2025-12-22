@@ -16,6 +16,7 @@ export const DATA_TYPES = {
   JOB_PLANNING_FORMAT_2: 'job-planning-format-2',
   EPR_OUTPATIENTS: 'epr-outpatients',
   EPR_THEATRES: 'epr-theatres',
+  ACTIVITY_PLANNING: 'activity-planning',
 };
 
 /**
@@ -218,6 +219,14 @@ export const EXPECTED_COLUMNS = {
     'OPCS Code 3',
     'OPCS Code 4',
   ],
+  [DATA_TYPES.ACTIVITY_PLANNING]: [
+    'Cal Month/Year',
+    'Fiscal Year',
+    'Treatment/Function',
+    'Treatment/Function.1',
+    'POD1',
+    'Value',
+  ],
 };
 
 /**
@@ -254,15 +263,23 @@ export const DATA_TYPE_INFO = {
     frequency: 'Monthly',
     columnCount: EXPECTED_COLUMNS[DATA_TYPES.EPR_THEATRES].length,
   },
+  [DATA_TYPES.ACTIVITY_PLANNING]: {
+    label: 'Activity Planning',
+    description: 'Monthly activity plans by specialty and POD metric',
+    frequency: 'Monthly',
+    columnCount: EXPECTED_COLUMNS[DATA_TYPES.ACTIVITY_PLANNING].length,
+    excelOnly: true, // Only Excel files allowed
+  },
 };
 
 /**
  * Validate file on client side before upload
  * Note: This is minimal validation - backend will do comprehensive validation
  * @param {File} file - File to validate
+ * @param {string} dataType - Optional data type for specific validation rules
  * @returns {Object} Validation result with { valid, errors, warnings }
  */
-export const validateFileClientSide = (file) => {
+export const validateFileClientSide = (file, dataType = null) => {
   const errors = [];
   const warnings = [];
 
@@ -272,17 +289,32 @@ export const validateFileClientSide = (file) => {
     return { valid: false, errors, warnings };
   }
 
-  // Check file type
-  const allowedExtensions = ['.csv', '.xls', '.xlsx'];
   const fileExtension = file.name.toLowerCase().slice(file.name.lastIndexOf('.'));
-  if (!allowedExtensions.includes(fileExtension)) {
-    errors.push(`Invalid file type. Allowed types: ${allowedExtensions.join(', ')}`);
-  }
 
-  // Check file size (500MB max)
-  const maxSizeBytes = 500 * 1024 * 1024; // 500MB
-  if (file.size > maxSizeBytes) {
-    errors.push(`File size (${formatFileSize(file.size)}) exceeds maximum allowed size (500MB)`);
+  // Check file type - Activity Planning only accepts Excel files
+  if (dataType === DATA_TYPES.ACTIVITY_PLANNING) {
+    const allowedExtensions = ['.xls', '.xlsx'];
+    if (!allowedExtensions.includes(fileExtension)) {
+      errors.push(`Invalid file type. Activity Planning only accepts Excel files: ${allowedExtensions.join(', ')}`);
+    }
+    
+    // Check file size (50MB max for Activity Planning)
+    const maxSizeBytes = 50 * 1024 * 1024; // 50MB
+    if (file.size > maxSizeBytes) {
+      errors.push(`File size (${formatFileSize(file.size)}) exceeds maximum allowed size (50MB)`);
+    }
+  } else {
+    // Other data types accept CSV and Excel
+    const allowedExtensions = ['.csv', '.xls', '.xlsx'];
+    if (!allowedExtensions.includes(fileExtension)) {
+      errors.push(`Invalid file type. Allowed types: ${allowedExtensions.join(', ')}`);
+    }
+    
+    // Check file size (500MB max)
+    const maxSizeBytes = 500 * 1024 * 1024; // 500MB
+    if (file.size > maxSizeBytes) {
+      errors.push(`File size (${formatFileSize(file.size)}) exceeds maximum allowed size (500MB)`);
+    }
   }
 
   // Warn about large files
@@ -429,6 +461,66 @@ export const uploadEPRTheatres = async (file, replaceExisting = false) => {
     return response.data;
   } catch (error) {
     logger.error('EPR theatres upload failed:', error);
+    throw error;
+  }
+};
+
+/**
+ * Upload Activity Planning data
+ * NOTE: This uploads to a SEPARATE import service, not the main backend
+ * @param {File} file - Excel file to upload (.xls or .xlsx only)
+ * @param {string} trustId - Trust UUID that the data belongs to
+ * @returns {Promise} Response from import service
+ */
+export const uploadActivityPlanning = async (file, trustId) => {
+  logger.log('Uploading Activity Planning data:', file.name, 'for trust:', trustId);
+  
+  // Validate file type (Excel only)
+  const fileExtension = file.name.toLowerCase().slice(file.name.lastIndexOf('.'));
+  if (!['.xls', '.xlsx'].includes(fileExtension)) {
+    throw new Error('Invalid file type. Only Excel files (.xlsx, .xls) are supported for Activity Planning.');
+  }
+
+  // Validate file size (50MB max)
+  const maxSize = 50 * 1024 * 1024;
+  if (file.size > maxSize) {
+    throw new Error('File too large. Maximum size is 50MB for Activity Planning.');
+  }
+
+  // Validate trust ID
+  if (!trustId) {
+    throw new Error('Trust ID is required for Activity Planning upload.');
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('trust_id', trustId);
+
+  // Get import service URL from environment variable
+  const importServiceUrl = import.meta.env.VITE_IMPORT_SERVICE_URL;
+
+  try {
+    // Use fetch with credentials instead of axios to call the separate import service
+    const response = await fetch(`${importServiceUrl}/api/import/activity-planning/upload`, {
+      method: 'POST',
+      body: formData,
+      credentials: 'include', // Important: ensures cookies are sent
+    });
+
+    // Handle errors
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ 
+        detail: response.statusText 
+      }));
+      throw new Error(errorData.detail || `Upload failed: ${response.statusText}`);
+    }
+
+    // Parse success response
+    const data = await response.json();
+    logger.log('Activity Planning upload successful:', data);
+    return data;
+  } catch (error) {
+    logger.error('Activity Planning upload failed:', error);
     throw error;
   }
 };

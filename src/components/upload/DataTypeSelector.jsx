@@ -1,4 +1,4 @@
-import { Calendar, ClipboardList, Users, Activity } from 'lucide-react';
+import { Calendar, ClipboardList, Users, Activity, CalendarCheck } from 'lucide-react';
 import { DATA_TYPES, DATA_TYPE_INFO } from '../../services/upload';
 
 /**
@@ -38,6 +38,12 @@ const DataTypeSelector = ({ selectedType, onSelect }) => {
       color: 'red',
       info: DATA_TYPE_INFO[DATA_TYPES.EPR_THEATRES],
     },
+    {
+      type: DATA_TYPES.ACTIVITY_PLANNING,
+      icon: CalendarCheck,
+      color: 'orange',
+      info: DATA_TYPE_INFO[DATA_TYPES.ACTIVITY_PLANNING],
+    },
   ];
 
   const colorClasses = {
@@ -70,6 +76,12 @@ const DataTypeSelector = ({ selectedType, onSelect }) => {
       bg: 'bg-red-50',
       icon: 'text-red-600',
       selected: 'border-red-600 bg-red-100',
+    },
+    orange: {
+      border: 'border-orange-300',
+      bg: 'bg-orange-50',
+      icon: 'text-orange-600',
+      selected: 'border-orange-600 bg-orange-100',
     },
   };
 

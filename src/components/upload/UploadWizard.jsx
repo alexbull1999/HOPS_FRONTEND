@@ -154,6 +154,7 @@ const UploadWizard = () => {
       case 2:
         return (
           <FileUploader
+            dataType={selectedDataType}
             onFileSelect={handleFileSelect}
             selectedFile={selectedFile}
             onClearFile={handleClearFile}

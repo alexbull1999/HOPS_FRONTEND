@@ -1,13 +1,13 @@
 import { useState, useRef } from 'react';
 import { Upload, File, X, AlertCircle, FileSpreadsheet } from 'lucide-react';
-import { validateFileClientSide, formatFileSize } from '../../services/upload';
+import { validateFileClientSide, formatFileSize, DATA_TYPES, DATA_TYPE_INFO } from '../../services/upload';
 
 /**
  * FileUploader Component
  * Drag-and-drop file uploader with file validation
- * Supports CSV, XLS, XLSX files up to 500MB
+ * Supports CSV, XLS, XLSX files up to 500MB (varies by data type)
  */
-const FileUploader = ({ onFileSelect, selectedFile, onClearFile }) => {
+const FileUploader = ({ dataType, onFileSelect, selectedFile, onClearFile }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [validationError, setValidationError] = useState(null);
   const [validationWarnings, setValidationWarnings] = useState([]);
@@ -17,8 +17,8 @@ const FileUploader = ({ onFileSelect, selectedFile, onClearFile }) => {
   const handleFileSelection = (file) => {
     if (!file) return;
 
-    // Validate file
-    const validation = validateFileClientSide(file);
+    // Validate file (pass dataType for type-specific validation)
+    const validation = validateFileClientSide(file, dataType);
     
     if (!validation.valid) {
       setValidationError(validation.errors[0]);
@@ -90,13 +90,24 @@ const FileUploader = ({ onFileSelect, selectedFile, onClearFile }) => {
     return <FileSpreadsheet className="text-blue-600" size={48} />;
   };
 
+  // Get file requirements based on data type
+  const isExcelOnly = dataType === DATA_TYPES.ACTIVITY_PLANNING;
+  const acceptedFormats = isExcelOnly ? 'XLS, XLSX' : 'CSV, XLS, XLSX';
+  const maxFileSize = isExcelOnly ? '50MB' : '500MB';
+  const acceptAttribute = isExcelOnly ? '.xls,.xlsx' : '.csv,.xls,.xlsx';
+
   return (
     <div className="space-y-4">
       <div>
         <h2 className="text-2xl font-bold text-gray-900 mb-2">Upload File</h2>
         <p className="text-gray-600">
-          Select or drag and drop your file. Accepted formats: CSV, XLS, XLSX (max 500MB)
+          Select or drag and drop your file. Accepted formats: {acceptedFormats} (max {maxFileSize})
         </p>
+        {isExcelOnly && (
+          <p className="text-sm text-orange-600 mt-1">
+            ⚠️ Activity Planning only accepts Excel files (.xls, .xlsx)
+          </p>
+        )}
       </div>
 
       {/* File selected view */}
@@ -181,7 +192,7 @@ const FileUploader = ({ onFileSelect, selectedFile, onClearFile }) => {
             <input
               ref={fileInputRef}
               type="file"
-              accept=".csv,.xls,.xlsx"
+              accept={acceptAttribute}
               onChange={handleFileInputChange}
               className="hidden"
             />
@@ -212,8 +223,8 @@ const FileUploader = ({ onFileSelect, selectedFile, onClearFile }) => {
 
               {/* File requirements */}
               <div className="text-xs text-gray-500 space-y-1">
-                <p>Accepted formats: CSV, XLS, XLSX</p>
-                <p>Maximum file size: 500 MB</p>
+                <p>Accepted formats: {acceptedFormats}</p>
+                <p>Maximum file size: {maxFileSize}</p>
               </div>
             </div>
           </div>
