@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { Upload, File, X, AlertCircle, FileSpreadsheet } from 'lucide-react';
-import { validateFileClientSide, formatFileSize, DATA_TYPES, DATA_TYPE_INFO } from '../../services/upload';
+import { validateFileClientSide, formatFileSize, DATA_TYPES } from '../../services/upload';
 
 /**
  * FileUploader Component
