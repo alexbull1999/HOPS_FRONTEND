@@ -1,5 +1,6 @@
 import { api } from './api';
 import { logger } from '../utils/logger';
+import { getAccessToken, apiScopes } from './auth';
 
 /**
  * Upload Service
@@ -500,11 +501,17 @@ export const uploadActivityPlanning = async (file, trustId) => {
   const importServiceUrl = import.meta.env.VITE_IMPORT_SERVICE_URL;
 
   try {
-    // Use fetch with credentials instead of axios to call the separate import service
+    // Get access token for authentication
+    const accessToken = await getAccessToken(apiScopes.default);
+    
+    // Use fetch with Authorization header to call the separate import service
     const response = await fetch(`${importServiceUrl}/api/import/activity-planning/upload`, {
       method: 'POST',
       body: formData,
-      credentials: 'include', // Important: ensures cookies are sent
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+      },
+      credentials: 'include', // Send cookies as well (belt and suspenders approach)
     });
 
     // Handle errors
