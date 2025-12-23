@@ -1,6 +1,5 @@
 import { api } from './api';
 import { logger } from '../utils/logger';
-import { getAccessToken, apiScopes } from './auth';
 
 /**
  * Upload Service
@@ -221,12 +220,12 @@ export const EXPECTED_COLUMNS = {
     'OPCS Code 4',
   ],
   [DATA_TYPES.ACTIVITY_PLANNING]: [
-    'Cal Month/Year',
-    'Fiscal Year',
-    'Treatment/Function',
-    'Treatment/Function.1',
-    'POD1',
-    'Value',
+    'Cal Month/Year',      // Date in MM/DD/YYYY format
+    'Fiscal Year',         // Integer (e.g., 2024)
+    'Treatment/Function',  // Specialty code (e.g., "100")
+    'Treatment/Function.1', // Specialty name (e.g., "General Surgery")
+    'POD1',                // Metric code (e.g., "EM10a", "EM32")
+    'Value',               // Integer value
   ],
 };
 
@@ -501,17 +500,12 @@ export const uploadActivityPlanning = async (file, trustId) => {
   const importServiceUrl = import.meta.env.VITE_IMPORT_SERVICE_URL;
 
   try {
-    // Get access token for authentication
-    const accessToken = await getAccessToken(apiScopes.default);
-    
-    // Use fetch with Authorization header to call the separate import service
+    // Use fetch with cookies for authentication (HttpOnly cookie set during login)
+    // NO Authorization header - the browser sends the HttpOnly cookie automatically
     const response = await fetch(`${importServiceUrl}/api/import/activity-planning/upload`, {
       method: 'POST',
       body: formData,
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,
-      },
-      credentials: 'include', // Send cookies as well (belt and suspenders approach)
+      credentials: 'include', // CRITICAL: sends HttpOnly cookie
     });
 
     // Handle errors
