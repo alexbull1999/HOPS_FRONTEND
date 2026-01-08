@@ -91,7 +91,8 @@ const FileUploader = ({ dataType, onFileSelect, selectedFile, onClearFile }) => 
   };
 
   // Get file requirements based on data type
-  const isExcelOnly = dataType === DATA_TYPES.ACTIVITY_PLANNING;
+  const isExcelOnly = dataType === DATA_TYPES.ACTIVITY_PLANNING || dataType === DATA_TYPES.JOB_PLANNING;
+  const requiresTwoTabs = dataType === DATA_TYPES.JOB_PLANNING;
   const acceptedFormats = isExcelOnly ? 'XLS, XLSX' : 'CSV, XLS, XLSX';
   const maxFileSize = isExcelOnly ? '50MB' : '500MB';
   const acceptAttribute = isExcelOnly ? '.xls,.xlsx' : '.csv,.xls,.xlsx';
@@ -103,10 +104,26 @@ const FileUploader = ({ dataType, onFileSelect, selectedFile, onClearFile }) => 
         <p className="text-gray-600">
           Select or drag and drop your file. Accepted formats: {acceptedFormats} (max {maxFileSize})
         </p>
-        {isExcelOnly && (
+        {dataType === DATA_TYPES.ACTIVITY_PLANNING && (
           <p className="text-sm text-orange-600 mt-1">
             ⚠️ Activity Planning only accepts Excel files (.xls, .xlsx)
           </p>
+        )}
+        {requiresTwoTabs && (
+          <div className="mt-2 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+            <div className="flex items-start">
+              <svg className="w-5 h-5 text-amber-600 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+              </svg>
+              <div className="text-sm text-amber-800">
+                <p className="font-semibold mb-1">Excel file must contain 2 tabs:</p>
+                <ul className="list-disc list-inside space-y-1 ml-2">
+                  <li><strong>Tab 1:</strong> "Job plan data - I" (consultant summary)</li>
+                  <li><strong>Tab 2:</strong> "Job plan data - II" (scheduled activities)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
         )}
       </div>
 
@@ -256,10 +273,21 @@ const FileUploader = ({ dataType, onFileSelect, selectedFile, onClearFile }) => 
       <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
         <h4 className="text-sm font-medium text-gray-900 mb-2">File Upload Tips</h4>
         <ul className="text-sm text-gray-600 space-y-1 list-disc list-inside">
-          <li>Ensure your file has the correct column headers for the selected data type</li>
-          <li>Remove any header rows or summary sections from your file</li>
-          <li>Large files (100MB+) may take several minutes to upload and process</li>
-          <li>Keep this window open while the upload is in progress</li>
+          {requiresTwoTabs ? (
+            <>
+              <li>Excel file must have exactly 2 tabs with the correct names</li>
+              <li>Tab 1 should contain consultant summary data</li>
+              <li>Tab 2 should contain scheduled activities data</li>
+              <li>Keep this window open while the upload is in progress</li>
+            </>
+          ) : (
+            <>
+              <li>Ensure your file has the correct column headers for the selected data type</li>
+              <li>Remove any header rows or summary sections from your file</li>
+              <li>Large files (100MB+) may take several minutes to upload and process</li>
+              <li>Keep this window open while the upload is in progress</li>
+            </>
+          )}
         </ul>
       </div>
     </div>

@@ -38,7 +38,7 @@ export default function Upload() {
                 <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Upload Data</h1>
               </div>
               <p className="text-gray-600 max-w-3xl leading-relaxed">
-                Upload your hospital data to Omnia. We support Job Planning, EPR (Electronic Patient Records), 
+                Upload your hospital data to Omnia. We support Consultant Job Planning, EPR (Electronic Patient Records), 
                 Activity Planning, and Demand Forecasting data in CSV or Excel formats.
               </p>
             </div>
@@ -73,7 +73,7 @@ export default function Upload() {
               <h3 className="text-sm font-semibold text-gray-900 mb-2">Supported Data Types</h3>
               <ul className="text-sm text-gray-600 space-y-1">
                 <li>• Demand Forecasting Data</li>
-                <li>• Job Planning (Format 1 & 2)</li>
+                <li>• Consultant Job Planning</li>
                 <li>• EPR Outpatients</li>
                 <li>• EPR Theatres</li>
                 <li>• Activity Planning</li>

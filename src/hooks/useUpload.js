@@ -31,11 +31,12 @@ export const useUploadFile = (dataType, options = {}) => {
         case DATA_TYPES.DEMAND_FORECAST:
           return await uploadDemandForecast(file, replaceExisting);
         
-        case DATA_TYPES.JOB_PLANNING_FORMAT_1:
-          return await uploadJobPlanning(file, 'format-1', replaceExisting);
-        
-        case DATA_TYPES.JOB_PLANNING_FORMAT_2:
-          return await uploadJobPlanning(file, 'format-2', replaceExisting);
+        case DATA_TYPES.JOB_PLANNING:
+          // Job Planning requires trust_id (uses import service)
+          if (!selectedTrustId) {
+            throw new Error('Trust ID is required for Job Planning upload. Please select a trust.');
+          }
+          return await uploadJobPlanning(file, selectedTrustId);
         
         case DATA_TYPES.EPR_OUTPATIENTS:
           return await uploadEPROutpatients(file, replaceExisting);
@@ -44,7 +45,7 @@ export const useUploadFile = (dataType, options = {}) => {
           return await uploadEPRTheatres(file, replaceExisting);
         
         case DATA_TYPES.ACTIVITY_PLANNING:
-          // Activity Planning requires trust_id
+          // Activity Planning requires trust_id (uses import service)
           if (!selectedTrustId) {
             throw new Error('Trust ID is required for Activity Planning upload. Please select a trust.');
           }
