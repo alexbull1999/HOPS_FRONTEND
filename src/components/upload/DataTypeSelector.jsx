@@ -15,16 +15,10 @@ const DataTypeSelector = ({ selectedType, onSelect }) => {
       info: DATA_TYPE_INFO[DATA_TYPES.DEMAND_FORECAST],
     },
     {
-      type: DATA_TYPES.JOB_PLANNING_FORMAT_1,
+      type: DATA_TYPES.JOB_PLANNING,
       icon: ClipboardList,
       color: 'green',
-      info: DATA_TYPE_INFO[DATA_TYPES.JOB_PLANNING_FORMAT_1],
-    },
-    {
-      type: DATA_TYPES.JOB_PLANNING_FORMAT_2,
-      icon: ClipboardList,
-      color: 'emerald',
-      info: DATA_TYPE_INFO[DATA_TYPES.JOB_PLANNING_FORMAT_2],
+      info: DATA_TYPE_INFO[DATA_TYPES.JOB_PLANNING],
     },
     {
       type: DATA_TYPES.EPR_OUTPATIENTS,
@@ -146,10 +140,22 @@ const DataTypeSelector = ({ selectedType, onSelect }) => {
                   <span className="font-medium text-gray-700">{option.info.frequency}</span>
                 </div>
                 <div className="text-xs text-gray-500 flex items-center justify-between">
-                  <span>Expected Columns:</span>
+                  <span>{option.info.requiresTwoTabs ? 'Format:' : 'Expected Columns:'}</span>
                   <span className="font-medium text-gray-700">{option.info.columnCount}</span>
                 </div>
               </div>
+              
+              {/* Special badge for two-tab requirement */}
+              {option.info.requiresTwoTabs && (
+                <div className="mt-3 pt-3 border-t border-gray-200">
+                  <div className="flex items-center text-xs text-amber-700 bg-amber-50 px-2 py-1 rounded">
+                    <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                    </svg>
+                    <span>Requires 2 tabs</span>
+                  </div>
+                </div>
+              )}
             </button>
           );
         })}
@@ -168,10 +174,10 @@ const DataTypeSelector = ({ selectedType, onSelect }) => {
             <div className="mt-2 text-sm text-blue-700">
               <ul className="list-disc list-inside space-y-1">
                 <li>
-                  <strong>Job Planning Format 1:</strong> Use for high-level contracted hours by activity category
+                  <strong>Consultant Job Planning:</strong> Excel file with 2 tabs (consultant summary + scheduled activities)
                 </li>
                 <li>
-                  <strong>Job Planning Format 2:</strong> Use for detailed activity schedules with occurrence frequencies
+                  <strong>Activity Planning:</strong> Monthly activity plans by specialty and POD metric
                 </li>
                 <li>
                   <strong>EPR Data:</strong> Upload monthly for most up-to-date patient activity analysis

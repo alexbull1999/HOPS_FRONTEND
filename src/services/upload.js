@@ -12,8 +12,7 @@ import { logger } from '../utils/logger';
  */
 export const DATA_TYPES = {
   DEMAND_FORECAST: 'demand-forecast',
-  JOB_PLANNING_FORMAT_1: 'job-planning-format-1',
-  JOB_PLANNING_FORMAT_2: 'job-planning-format-2',
+  JOB_PLANNING: 'job-planning', // Consolidated - expects Excel with 2 tabs
   EPR_OUTPATIENTS: 'epr-outpatients',
   EPR_THEATRES: 'epr-theatres',
   ACTIVITY_PLANNING: 'activity-planning',
@@ -36,112 +35,25 @@ export const EXPECTED_COLUMNS = {
     'Value',
     'Measure',
   ],
-  [DATA_TYPES.JOB_PLANNING_FORMAT_1]: [
-    'Consultant',
-    'Specialty',
-    'Grade',
-    'Group',
-    'Appointment',
-    'Contract Type',
-    'Due Date',
-    'Status',
-    'Status Date',
-    'Start Date',
-    'End Date',
-    'Attending/Working Weeks',
-    'Clinical Care Admin',
-    'Case Discussions',
-    'Advice and Referrals',
-    'Clinical Diagnostic Work',
-    'Emergency Department',
-    'Emergency Duties',
-    'MDT Meetings',
-    'Operating Sessions',
-    'Outpatient Activities',
-    'Public Health Duties',
-    'Unit Based Work',
-    'Ward Rounds',
-    'Travel DCC',
-    'Other DCC',
-    'Appraiser Duties',
-    'Audit',
-    'Clinical Governance',
-    'Clinical Management',
-    'CPD',
-    'EPA Education & Training',
-    'Management',
-    'Quality Improvement',
-    'Research',
-    'RPA Research',
-    'Travel SPA',
-    'Other SPA',
-    'Advocate Role',
-    'Appraisal Role',
-    'Caldicott Guardian',
-    'Clinical Audit',
-    'Clinical Governance',
-    'Directorate Lead Role',
-    'Director Role',
-    'EPA Education & Training Roles',
-    'Guardian of Safe Working Hours',
-    'Lead Clinician Role',
-    'RPA Research Roles',
-    'Travel ANR',
-    'Other ANR',
-  ],
-  [DATA_TYPES.JOB_PLANNING_FORMAT_2]: [
-    'Consultant',
-    'Specialty',
-    'Grade',
-    'Group',
-    'Appointment',
-    'Contract Type',
-    'Due Date',
-    'Status',
-    'Status Date',
-    'Start Date',
-    'End Date',
-    'Attending/Working Weeks',
-    'Activity Specialty',
-    'Site',
-    'Category',
-    'Type',
-    'Activity',
-    'Variant',
-    'Type of Working',
-    'On-Call Category',
-    'On-Call Supplement',
-    'Start Date',
-    'End Date',
-    'Start Time',
-    'End Time',
-    'Schedule Type',
-    'Cycle Type',
-    'Cycle Length',
-    'Weeks',
-    'Months',
-    'Month Weeks',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-    'Activity Length',
-    'Rota Frequency',
-    'Activity Starts On',
-    'Week Days',
-    'Weekend Days',
-    'Non-Working Days',
-    'Occurrences',
-    'WW/52',
-    'Core/APA/ATC',
-    'Protected?',
-    'Prospective Cover?',
-    'PAs per Week',
-    'Hours per Week',
-  ],
+  [DATA_TYPES.JOB_PLANNING]: {
+    // Tab 1: Consultant Summary (Job plan data - I)
+    tab1: [
+      'Consultant',
+      'Specialty',
+      'Grade',
+      'Start Date',
+      // PA columns and other summary data
+    ],
+    // Tab 2: Scheduled Activities (Job plan data - II)
+    tab2: [
+      'Consultant',
+      'Activity Type',
+      'Start Time',
+      'End Time',
+      // Scheduling details
+    ],
+    note: 'Excel file must contain TWO tabs: "Job plan data - I" (consultant summary) and "Job plan data - II" (scheduled activities)',
+  },
   [DATA_TYPES.EPR_OUTPATIENTS]: [
     'speciality / TFC',
     'Consultant',
@@ -239,17 +151,13 @@ export const DATA_TYPE_INFO = {
     frequency: 'Annual (with periodic updates)',
     columnCount: EXPECTED_COLUMNS[DATA_TYPES.DEMAND_FORECAST].length,
   },
-  [DATA_TYPES.JOB_PLANNING_FORMAT_1]: {
-    label: 'Job Planning - Format 1',
-    description: 'Contracted hours by high-level activity category',
+  [DATA_TYPES.JOB_PLANNING]: {
+    label: 'Consultant Job Planning',
+    description: 'Consultant summary and scheduled activities (2 tabs required)',
     frequency: 'Annual',
-    columnCount: EXPECTED_COLUMNS[DATA_TYPES.JOB_PLANNING_FORMAT_1].length,
-  },
-  [DATA_TYPES.JOB_PLANNING_FORMAT_2]: {
-    label: 'Job Planning - Format 2',
-    description: 'Contracted hours and occurrence frequency by detailed activity',
-    frequency: 'Annual',
-    columnCount: EXPECTED_COLUMNS[DATA_TYPES.JOB_PLANNING_FORMAT_2].length,
+    columnCount: '2 tabs',
+    excelOnly: true, // Only Excel files allowed (needs multiple tabs)
+    requiresTwoTabs: true, // Special flag for validation
   },
   [DATA_TYPES.EPR_OUTPATIENTS]: {
     label: 'EPR - Outpatient Data',
@@ -374,33 +282,62 @@ export const uploadDemandForecast = async (file, replaceExisting = false) => {
 };
 
 /**
- * Upload job planning data (Format 1 or 2)
- * @param {File} file - File to upload
- * @param {string} format - Format type (format-1 or format-2)
- * @param {boolean} replaceExisting - Whether to replace existing data
- * @returns {Promise} Response from API
+ * Upload Consultant Job Planning data
+ * NOTE: This uploads to a SEPARATE import service, not the main backend
+ * @param {File} file - Excel file with 2 tabs (.xls or .xlsx only)
+ * @param {string} trustId - Trust UUID that the data belongs to
+ * @returns {Promise} Response from import service
  */
-export const uploadJobPlanning = async (file, format, replaceExisting = false) => {
-  logger.log(`Uploading job planning data (${format}):`, file.name);
+export const uploadJobPlanning = async (file, trustId) => {
+  logger.log('Uploading Consultant Job Planning data:', file.name, 'for trust:', trustId);
   
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('dataType', format === 'format-1' ? DATA_TYPES.JOB_PLANNING_FORMAT_1 : DATA_TYPES.JOB_PLANNING_FORMAT_2);
-  formData.append('format', format);
-  if (replaceExisting) {
-    formData.append('replaceExisting', 'true');
+  // Validate file type (Excel only)
+  const fileExtension = file.name.toLowerCase().slice(file.name.lastIndexOf('.'));
+  if (!['.xls', '.xlsx'].includes(fileExtension)) {
+    throw new Error('Invalid file type. Only Excel files (.xlsx, .xls) are supported for Job Planning.');
   }
 
+  // Validate file size (50MB max, same as Activity Planning)
+  const maxSize = 50 * 1024 * 1024;
+  if (file.size > maxSize) {
+    throw new Error('File too large. Maximum size is 50MB for Job Planning.');
+  }
+
+  // Validate trust ID
+  if (!trustId) {
+    throw new Error('Trust ID is required for Job Planning upload.');
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('trust_id', trustId);
+
+  // Get import service URL from environment variable
+  const importServiceUrl = import.meta.env.VITE_IMPORT_SERVICE_URL;
+
   try {
-    const response = await api.post('/api/upload/job-planning', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+    // Use fetch with cookies for authentication (HttpOnly cookie set during login)
+    // NO Authorization header - the browser sends the HttpOnly cookie automatically
+    const response = await fetch(`${importServiceUrl}/api/import/job-planning/upload`, {
+      method: 'POST',
+      body: formData,
+      credentials: 'include', // CRITICAL: sends HttpOnly cookie
     });
-    logger.log('Job planning upload successful:', response.data);
-    return response.data;
+
+    // Handle errors
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ 
+        detail: response.statusText 
+      }));
+      throw new Error(errorData.detail || `Upload failed: ${response.statusText}`);
+    }
+
+    // Parse success response
+    const data = await response.json();
+    logger.log('Job Planning upload successful:', data);
+    return data;
   } catch (error) {
-    logger.error('Job planning upload failed:', error);
+    logger.error('Job Planning upload failed:', error);
     throw error;
   }
 };

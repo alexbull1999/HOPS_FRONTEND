@@ -28,7 +28,85 @@ const ColumnValidation = ({ dataType, detectedColumns }) => {
     );
   }
 
-  const expectedColumns = EXPECTED_COLUMNS[dataType] || [];
+  const expectedColumnsData = EXPECTED_COLUMNS[dataType];
+  
+  // Special handling for Job Planning (two-tab format)
+  if (expectedColumnsData && typeof expectedColumnsData === 'object' && expectedColumnsData.tab1) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Column Validation</h2>
+          <p className="text-gray-600">
+            Job Planning files with multiple tabs are validated by the backend.
+          </p>
+        </div>
+
+        <div className="rounded-lg bg-blue-50 border-2 border-blue-300 p-6">
+          <div className="flex items-start space-x-3">
+            <svg className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+            </svg>
+            <div className="flex-1">
+              <h3 className="text-lg font-semibold text-blue-900 mb-2">
+                Two-Tab Format Detected
+              </h3>
+              <p className="text-sm text-blue-800 mb-4">
+                {expectedColumnsData.note}
+              </p>
+              
+              <div className="space-y-3">
+                <div className="bg-white rounded-lg p-4 border border-blue-200">
+                  <h4 className="font-semibold text-blue-900 mb-2">Tab 1: "Job plan data - I"</h4>
+                  <p className="text-sm text-gray-700 mb-2">Consultant summary with PA breakdowns</p>
+                  <div className="flex flex-wrap gap-2">
+                    {expectedColumnsData.tab1.map((col, idx) => (
+                      <code key={idx} className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                        {col}
+                      </code>
+                    ))}
+                    <span className="text-xs text-gray-500 px-2 py-1">+ more columns</span>
+                  </div>
+                </div>
+                
+                <div className="bg-white rounded-lg p-4 border border-blue-200">
+                  <h4 className="font-semibold text-blue-900 mb-2">Tab 2: "Job plan data - II"</h4>
+                  <p className="text-sm text-gray-700 mb-2">Scheduled activities for consultants</p>
+                  <div className="flex flex-wrap gap-2">
+                    {expectedColumnsData.tab2.map((col, idx) => (
+                      <code key={idx} className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                        {col}
+                      </code>
+                    ))}
+                    <span className="text-xs text-gray-500 px-2 py-1">+ more columns</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="mt-4 pt-4 border-t border-blue-200">
+                <p className="text-sm text-blue-800">
+                  ✓ The backend will validate both tabs and their required columns during upload.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-green-50 border border-green-300 rounded-lg p-4">
+          <div className="flex items-start space-x-3">
+            <CheckCircle className="text-green-600 flex-shrink-0" size={24} />
+            <div>
+              <h3 className="text-sm font-medium text-green-900">Ready to proceed</h3>
+              <p className="mt-1 text-sm text-green-700">
+                Your file will be validated when you upload. Make sure it contains both required tabs.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  
+  const expectedColumns = Array.isArray(expectedColumnsData) ? expectedColumnsData : [];
   
   // Normalize column names for comparison (case-insensitive, trim whitespace)
   const normalizeColumn = (col) => String(col || '').trim().toLowerCase();
