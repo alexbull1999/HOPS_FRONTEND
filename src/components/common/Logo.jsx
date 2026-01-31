@@ -1,18 +1,15 @@
 export default function Logo({ size = 'default', showText = true, className = '' }) {
   const sizeClasses = {
     small: {
-      logo: 'h-14',
-      text: 'text-xl',
+      logo: 'h-12',
       subtext: 'text-xs'
     },
     default: {
-      logo: 'h-18',
-      text: 'text-2xl',
+      logo: 'h-14',
       subtext: 'text-sm'
     },
     large: {
-      logo: 'h-24',
-      text: 'text-4xl',
+      logo: 'h-20',
       subtext: 'text-base'
     }
   };
@@ -20,20 +17,17 @@ export default function Logo({ size = 'default', showText = true, className = ''
   const config = sizeClasses[size] || sizeClasses.default;
 
   return (
-    <div className={`flex items-center gap-3 ${className}`}>
+    <div className={`flex flex-col items-start gap-1 ${className}`}>
       <img 
-        src="/logos/Omnia Option 1 No Name.png" 
+        src="/logos/Logo.png" 
         alt="Omnia" 
-        className={`${config.logo} w-auto object-contain flex-shrink-0`}
+        className={`${config.logo} w-auto object-contain`}
       />
       
       {showText && (
-        <div>
-          <h1 className={`font-bold text-gray-900 ${config.text}`}>Omnia</h1>
-          <p className={`text-gray-600 ${config.subtext} hidden sm:block`}>
-            Healthcare Operations Management
-          </p>
-        </div>
+        <p className={`text-gray-600 ${config.subtext}`}>
+          Healthcare Operations Management
+        </p>
       )}
     </div>
   );
