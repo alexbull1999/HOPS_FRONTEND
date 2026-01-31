@@ -91,8 +91,12 @@ const FileUploader = ({ dataType, onFileSelect, selectedFile, onClearFile }) => 
   };
 
   // Get file requirements based on data type
-  const isExcelOnly = dataType === DATA_TYPES.ACTIVITY_PLANNING || dataType === DATA_TYPES.JOB_PLANNING;
+  const isExcelOnly = dataType === DATA_TYPES.ACTIVITY_PLANNING || 
+                       dataType === DATA_TYPES.JOB_PLANNING ||
+                       dataType === DATA_TYPES.EPR_OUTPATIENTS ||
+                       dataType === DATA_TYPES.EPR_THEATRES;
   const requiresTwoTabs = dataType === DATA_TYPES.JOB_PLANNING;
+  const isStub = dataType === DATA_TYPES.EPR_OUTPATIENTS; // Outpatients backend not fully implemented
   const acceptedFormats = isExcelOnly ? 'XLS, XLSX' : 'CSV, XLS, XLSX';
   const maxFileSize = isExcelOnly ? '50MB' : '500MB';
   const acceptAttribute = isExcelOnly ? '.xls,.xlsx' : '.csv,.xls,.xlsx';
@@ -108,6 +112,19 @@ const FileUploader = ({ dataType, onFileSelect, selectedFile, onClearFile }) => 
           <p className="text-sm text-orange-600 mt-1">
             ⚠️ Activity Planning only accepts Excel files (.xls, .xlsx)
           </p>
+        )}
+        {isStub && (
+          <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="flex items-start">
+              <svg className="w-5 h-5 text-blue-600 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+              </svg>
+              <div className="text-sm text-blue-800">
+                <p className="font-semibold mb-1">Feature Coming Soon</p>
+                <p>Outpatient data import is currently under development. You can upload files now, but they will not be processed until the backend implementation is complete.</p>
+              </div>
+            </div>
+          </div>
         )}
         {requiresTwoTabs && (
           <div className="mt-2 p-3 bg-amber-50 border border-amber-200 rounded-lg">

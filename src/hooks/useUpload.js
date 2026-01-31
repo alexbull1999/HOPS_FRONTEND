@@ -39,10 +39,18 @@ export const useUploadFile = (dataType, options = {}) => {
           return await uploadJobPlanning(file, selectedTrustId);
         
         case DATA_TYPES.EPR_OUTPATIENTS:
-          return await uploadEPROutpatients(file, replaceExisting);
+          // EPR Outpatients requires trust_id (uses import service)
+          if (!selectedTrustId) {
+            throw new Error('Trust ID is required for EPR Outpatients upload. Please select a trust.');
+          }
+          return await uploadEPROutpatients(file, selectedTrustId);
         
         case DATA_TYPES.EPR_THEATRES:
-          return await uploadEPRTheatres(file, replaceExisting);
+          // EPR Theatres requires trust_id (uses import service)
+          if (!selectedTrustId) {
+            throw new Error('Trust ID is required for EPR Theatres upload. Please select a trust.');
+          }
+          return await uploadEPRTheatres(file, selectedTrustId);
         
         case DATA_TYPES.ACTIVITY_PLANNING:
           // Activity Planning requires trust_id (uses import service)
