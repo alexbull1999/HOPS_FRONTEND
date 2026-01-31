@@ -164,12 +164,15 @@ export const DATA_TYPE_INFO = {
     description: 'Outpatient appointments and clinic activity',
     frequency: 'Monthly',
     columnCount: EXPECTED_COLUMNS[DATA_TYPES.EPR_OUTPATIENTS].length,
+    excelOnly: true, // Only Excel files allowed (imports to separate service)
+    isStub: true, // Backend not fully implemented yet
   },
   [DATA_TYPES.EPR_THEATRES]: {
     label: 'EPR - Theatre Data',
     description: 'Theatre sessions and surgical procedures',
     frequency: 'Monthly',
     columnCount: EXPECTED_COLUMNS[DATA_TYPES.EPR_THEATRES].length,
+    excelOnly: true, // Only Excel files allowed (imports to separate service)
   },
   [DATA_TYPES.ACTIVITY_PLANNING]: {
     label: 'Activity Planning',
@@ -344,60 +347,130 @@ export const uploadJobPlanning = async (file, trustId) => {
 
 /**
  * Upload EPR outpatient data
- * @param {File} file - File to upload
- * @param {boolean} replaceExisting - Whether to replace existing data
- * @returns {Promise} Response from API
+ * NOTE: This uploads to a SEPARATE import service, not the main backend
+ * @param {File} file - Excel file (.xls or .xlsx only)
+ * @param {string} trustId - Trust UUID that the data belongs to
+ * @returns {Promise} Response from import service
  */
-export const uploadEPROutpatients = async (file, replaceExisting = false) => {
-  logger.log('Uploading EPR outpatient data:', file.name);
+export const uploadEPROutpatients = async (file, trustId) => {
+  logger.log('Uploading EPR Outpatient data:', file.name, 'for trust:', trustId);
   
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('dataType', DATA_TYPES.EPR_OUTPATIENTS);
-  if (replaceExisting) {
-    formData.append('replaceExisting', 'true');
+  // Validate file type (Excel only)
+  const fileExtension = file.name.toLowerCase().slice(file.name.lastIndexOf('.'));
+  if (!['.xls', '.xlsx'].includes(fileExtension)) {
+    throw new Error('Invalid file type. Only Excel files (.xlsx, .xls) are supported for EPR Outpatients.');
   }
 
+  // Validate file size (50MB max)
+  const maxSize = 50 * 1024 * 1024;
+  if (file.size > maxSize) {
+    throw new Error('File too large. Maximum size is 50MB for EPR Outpatients.');
+  }
+
+  // Validate trust ID
+  if (!trustId) {
+    throw new Error('Trust ID is required for EPR Outpatients upload.');
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('trust_id', trustId);
+
+  // Get import service URL from environment variable
+  const importServiceUrl = import.meta.env.VITE_IMPORT_SERVICE_URL;
+
   try {
-    const response = await api.post('/api/upload/epr-outpatients', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+    // Use fetch with cookies for authentication (HttpOnly cookie set during login)
+    // NO Authorization header - the browser sends the HttpOnly cookie automatically
+    const response = await fetch(`${importServiceUrl}/api/import/outpatient/upload`, {
+      method: 'POST',
+      body: formData,
+      credentials: 'include', // CRITICAL: sends HttpOnly cookie
     });
-    logger.log('EPR outpatients upload successful:', response.data);
-    return response.data;
+
+    // Handle 501 NOT_IMPLEMENTED gracefully (backend not yet fully implemented)
+    if (response.status === 501) {
+      const errorData = await response.json().catch(() => ({ 
+        detail: 'Outpatient data import is not yet implemented.' 
+      }));
+      throw new Error(errorData.detail || 'Outpatient data import is not yet implemented. This feature is coming soon!');
+    }
+
+    // Handle other errors
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ 
+        detail: response.statusText 
+      }));
+      throw new Error(errorData.detail || `Upload failed: ${response.statusText}`);
+    }
+
+    // Parse success response
+    const data = await response.json();
+    logger.log('EPR Outpatients upload successful:', data);
+    return data;
   } catch (error) {
-    logger.error('EPR outpatients upload failed:', error);
+    logger.error('EPR Outpatients upload failed:', error);
     throw error;
   }
 };
 
 /**
  * Upload EPR theatre data
- * @param {File} file - File to upload
- * @param {boolean} replaceExisting - Whether to replace existing data
- * @returns {Promise} Response from API
+ * NOTE: This uploads to a SEPARATE import service, not the main backend
+ * @param {File} file - Excel file (.xls or .xlsx only)
+ * @param {string} trustId - Trust UUID that the data belongs to
+ * @returns {Promise} Response from import service
  */
-export const uploadEPRTheatres = async (file, replaceExisting = false) => {
-  logger.log('Uploading EPR theatre data:', file.name);
+export const uploadEPRTheatres = async (file, trustId) => {
+  logger.log('Uploading EPR Theatre data:', file.name, 'for trust:', trustId);
   
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('dataType', DATA_TYPES.EPR_THEATRES);
-  if (replaceExisting) {
-    formData.append('replaceExisting', 'true');
+  // Validate file type (Excel only)
+  const fileExtension = file.name.toLowerCase().slice(file.name.lastIndexOf('.'));
+  if (!['.xls', '.xlsx'].includes(fileExtension)) {
+    throw new Error('Invalid file type. Only Excel files (.xlsx, .xls) are supported for EPR Theatres.');
   }
 
+  // Validate file size (50MB max)
+  const maxSize = 50 * 1024 * 1024;
+  if (file.size > maxSize) {
+    throw new Error('File too large. Maximum size is 50MB for EPR Theatres.');
+  }
+
+  // Validate trust ID
+  if (!trustId) {
+    throw new Error('Trust ID is required for EPR Theatres upload.');
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('trust_id', trustId);
+
+  // Get import service URL from environment variable
+  const importServiceUrl = import.meta.env.VITE_IMPORT_SERVICE_URL;
+
   try {
-    const response = await api.post('/api/upload/epr-theatres', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+    // Use fetch with cookies for authentication (HttpOnly cookie set during login)
+    // NO Authorization header - the browser sends the HttpOnly cookie automatically
+    const response = await fetch(`${importServiceUrl}/api/import/theatre/upload`, {
+      method: 'POST',
+      body: formData,
+      credentials: 'include', // CRITICAL: sends HttpOnly cookie
     });
-    logger.log('EPR theatres upload successful:', response.data);
-    return response.data;
+
+    // Handle errors
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ 
+        detail: response.statusText 
+      }));
+      throw new Error(errorData.detail || `Upload failed: ${response.statusText}`);
+    }
+
+    // Parse success response
+    const data = await response.json();
+    logger.log('EPR Theatres upload successful:', data);
+    return data;
   } catch (error) {
-    logger.error('EPR theatres upload failed:', error);
+    logger.error('EPR Theatres upload failed:', error);
     throw error;
   }
 };
