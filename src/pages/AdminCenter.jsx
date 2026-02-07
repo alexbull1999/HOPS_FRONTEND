@@ -7,9 +7,11 @@ import { formatUserForDisplay, filterUsers, isUserAdmin } from '../utils/adminHe
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 import UserTable from '../components/admin/UserTable';
 import InviteTable from '../components/admin/InviteTable';
+import SpecialtyTargetsTable from '../components/admin/SpecialtyTargetsTable';
 import UserSearchBar from '../components/admin/UserSearchBar';
 import AddUserModal from '../components/admin/AddUserModal';
 import EditUserModal from '../components/admin/EditUserModal';
+import EditTargetsModal from '../components/admin/EditTargetsModal';
 import DeleteUserConfirmation from '../components/admin/DeleteUserConfirmation';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ErrorMessage from '../components/common/ErrorMessage';
@@ -22,10 +24,11 @@ export default function AdminCenter() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [editingSpecialty, setEditingSpecialty] = useState(null);
   const [deletingUser, setDeletingUser] = useState(null);
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const [activeTab, setActiveTab] = useState('members'); // 'members' or 'invites'
+  const [activeTab, setActiveTab] = useState('members'); // 'members', 'invites', or 'targets'
 
   // Fetch data
   const { data: memberships, isLoading: loadingMembers, isError: errorMembers, error: errorMembersMsg } = useMemberships();
@@ -76,6 +79,55 @@ export default function AdminCenter() {
   const filteredInvites = useMemo(() => {
     return filterUsers(formattedInvites, searchQuery);
   }, [formattedInvites, searchQuery]);
+
+  // Mock specialty data (will be replaced with API call)
+  const mockSpecialties = useMemo(() => [
+    {
+      id: '1',
+      name: 'Orthopaedics',
+      consultantCount: 5,
+      outpatientTargets: {
+        patientsPerClinic: 9.5,
+        firstFollowRatio: 0.33,
+        dnaRate: 5.0,
+        hicRate: 10.0,
+        picRate: 15.0
+      },
+      theatreTargets: {
+        patientsPerSession: 3.8,
+        touchtimeUtil: 85,
+        cancellationRate: 3.0,
+        lateStart: 5.0,
+        earlyFinish: 8.0
+      }
+    },
+    {
+      id: '2',
+      name: 'Ophthalmology',
+      consultantCount: 32,
+      outpatientTargets: null,
+      theatreTargets: null
+    },
+    {
+      id: '3',
+      name: 'Cardiology',
+      consultantCount: 5,
+      outpatientTargets: {
+        patientsPerClinic: 9.5,
+        firstFollowRatio: 0.33,
+        dnaRate: 5.0,
+        hicRate: 10.0,
+        picRate: 15.0
+      },
+      theatreTargets: {
+        patientsPerSession: 3.8,
+        touchtimeUtil: 85,
+        cancellationRate: 3.0,
+        lateStart: 5.0,
+        earlyFinish: 8.0
+      }
+    }
+  ], []);
 
   // Redirect if not admin
   if (!isLoading && !isAdmin) {
@@ -156,6 +208,24 @@ export default function AdminCenter() {
     }
   };
 
+  const handleSaveTargets = async (data) => {
+    try {
+      // TODO: Replace with actual API call
+      console.log('Saving targets for specialty:', editingSpecialty.name, data);
+      
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      setEditingSpecialty(null);
+      setSuccessMessage(`Successfully updated targets for ${editingSpecialty.name}`);
+      setTimeout(() => setSuccessMessage(''), 5000);
+    } catch (error) {
+      const message = error.response?.data?.detail || 'Failed to update targets';
+      setErrorMessage(message);
+      setTimeout(() => setErrorMessage(''), 5000);
+    }
+  };
+
   // Loading state
   if (isLoading) {
     return (
@@ -209,6 +279,15 @@ export default function AdminCenter() {
           onClose={() => setDeletingUser(null)}
           onConfirm={handleDeleteUser}
           isLoading={deleteMutation.isPending}
+        />
+      )}
+
+      {editingSpecialty && (
+        <EditTargetsModal
+          specialty={editingSpecialty}
+          onClose={() => setEditingSpecialty(null)}
+          onSave={handleSaveTargets}
+          isLoading={false}
         />
       )}
 
@@ -320,15 +399,30 @@ export default function AdminCenter() {
           >
             Pending Invites ({formattedInvites.length})
           </button>
+          <button
+            onClick={() => {
+              setActiveTab('targets');
+              setSearchQuery('');
+            }}
+            className={`px-4 py-2 font-medium text-sm transition-colors border-b-2 ${
+              activeTab === 'targets'
+                ? 'text-blue-600 border-blue-600'
+                : 'text-gray-600 border-transparent hover:text-gray-900'
+            }`}
+          >
+            Specialty Targets
+          </button>
         </div>
 
-        {/* Search Bar */}
-        <div className="mb-6">
-          <UserSearchBar
-            onSearch={setSearchQuery}
-            placeholder="Search by name or email..."
-          />
-        </div>
+        {/* Search Bar - Only show for members and invites tabs */}
+        {activeTab !== 'targets' && (
+          <div className="mb-6">
+            <UserSearchBar
+              onSearch={setSearchQuery}
+              placeholder="Search by name or email..."
+            />
+          </div>
+        )}
 
         {/* Content based on active tab */}
         {activeTab === 'members' ? (
@@ -358,7 +452,7 @@ export default function AdminCenter() {
               />
             )}
           </>
-        ) : (
+        ) : activeTab === 'invites' ? (
           <>
             {filteredInvites.length === 0 && searchQuery ? (
               <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
@@ -391,21 +485,49 @@ export default function AdminCenter() {
               </div>
             )}
           </>
-        )}
+        ) : activeTab === 'targets' ? (
+          <>
+            <div className="space-y-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <p className="text-sm text-blue-800">
+                  <strong>Specialty Targets:</strong> Set target values for key performance metrics per specialty. 
+                  These targets will be used to evaluate performance on the dashboard.
+                </p>
+              </div>
+              <SpecialtyTargetsTable
+                specialties={mockSpecialties}
+                onEdit={setEditingSpecialty}
+                isLoading={false}
+              />
+            </div>
+          </>
+        ) : null}
 
         {/* Info Box */}
         <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
           <div className="flex items-start gap-3">
             <AlertCircle className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
             <div className="text-sm text-blue-900">
-              <p className="font-semibold mb-2">User Management Guidelines</p>
-              <ul className="space-y-1 text-blue-800">
-                <li>• <strong>Members:</strong> Active users who have logged in and have access</li>
-                <li>• <strong>Invites:</strong> Users who have been invited but haven't logged in yet</li>
-                <li>• Admins can manage users and have full access to all trust data</li>
-                <li>• Regular users can view dashboards and upload data</li>
-                <li>• You cannot remove your own membership</li>
-              </ul>
+              <p className="font-semibold mb-2">
+                {activeTab === 'targets' ? 'Target Management Guidelines' : 'User Management Guidelines'}
+              </p>
+              {activeTab === 'targets' ? (
+                <ul className="space-y-1 text-blue-800">
+                  <li>• Set target values for each specialty to track performance</li>
+                  <li>• Targets are used to calculate variance indicators on the dashboard</li>
+                  <li>• First:Follow-up Ratio should be entered as a decimal (e.g., 0.33 for 33:67)</li>
+                  <li>• Touchtime Utilization should be entered as a percentage</li>
+                  <li>• Leave fields blank to remove targets</li>
+                </ul>
+              ) : (
+                <ul className="space-y-1 text-blue-800">
+                  <li>• <strong>Members:</strong> Active users who have logged in and have access</li>
+                  <li>• <strong>Invites:</strong> Users who have been invited but haven't logged in yet</li>
+                  <li>• Admins can manage users and have full access to all trust data</li>
+                  <li>• Regular users can view dashboards and upload data</li>
+                  <li>• You cannot remove your own membership</li>
+                </ul>
+              )}
             </div>
           </div>
         </div>

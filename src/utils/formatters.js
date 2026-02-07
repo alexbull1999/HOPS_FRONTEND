@@ -86,11 +86,11 @@ export const formatVariance = (variance, decimals = 1) => {
 
 /**
  * Format a ratio as X:Y
- * @param {number} ratio - The ratio as a decimal (e.g., 0.31 for 31:69)
- * @param {number} total - The total to calculate against (default: 100)
+ * @param {number} ratio - The ratio as a decimal (e.g., 0.31 for 3:7)
+ * @param {number} total - The total to calculate against (default: 10 for simplified display)
  * @returns {string} Formatted ratio string
  */
-export const formatRatio = (ratio, total = 100) => {
+export const formatRatio = (ratio, total = 10) => {
   if (ratio === null || ratio === undefined || isNaN(ratio)) {
     return '0:0';
   }

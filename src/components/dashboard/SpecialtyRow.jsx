@@ -102,15 +102,15 @@ const SpecialtyRow = ({ specialty, onClick, activeTab }) => {
     if (key.includes('Ratio')) {
       const target = metric.target || metric.benchmark;
       const actual = metric.actual || 0;
-      // Convert decimal to ratio (e.g., 0.3 = 30:70)
-      const firstPct = Math.round(actual * 100);
-      const followPct = 100 - firstPct;
+      // Convert decimal to simplified ratio (e.g., 0.3 = 3:7)
+      const firstPct = Math.round(actual * 10);
+      const followPct = 10 - firstPct;
       
       return (
         <div className="flex flex-col items-center">
           <div className="text-2xl font-bold">{firstPct}:{followPct}</div>
           <div className="text-xs text-gray-500 mt-0.5">
-            {target ? `Target: ${Math.round(target * 100)}:${100 - Math.round(target * 100)}` : 'No target set'}
+            {target ? `Target: ${Math.round(target * 10)}:${10 - Math.round(target * 10)}` : 'No target set'}
           </div>
         </div>
       );
