@@ -13,7 +13,7 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
  */
 export default function Upload() {
   const navigate = useNavigate();
-  const { user, selectedTrustId, selectedTrust, loading } = useAuth();
+  const { user, selectedTrustId, loading } = useAuth();
 
   // Check if user is admin
   const isAdmin = isUserAdmin(user, selectedTrustId);

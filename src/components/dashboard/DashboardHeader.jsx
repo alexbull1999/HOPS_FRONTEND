@@ -121,10 +121,13 @@ const DashboardHeader = ({
 
             {/* Date Range Filter */}
             {dateRange && onDateRangeChange && (
-              <DateRangeFilter 
-                value={dateRange} 
-                onChange={onDateRangeChange}
-              />
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-gray-600 font-medium">Time period for data:</span>
+                <DateRangeFilter 
+                  value={dateRange} 
+                  onChange={onDateRangeChange}
+                />
+              </div>
             )}
           </div>
         )}

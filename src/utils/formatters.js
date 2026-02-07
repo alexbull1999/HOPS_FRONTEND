@@ -140,8 +140,12 @@ export const formatMetricValue = (value, metricType) => {
  * @returns {string} Human-readable date range
  */
 export const formatDateRange = (dateRange) => {
+  const now = new Date();
+  // For "current", we want to display the previous month since data is typically uploaded at month end
+  const displayMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  
   const ranges = {
-    current: formatDate(new Date(), 'monthYear'),
+    current: formatDate(displayMonth, 'monthYear'), // Show previous month
     last3months: 'Last 3 Months',
     last6months: 'Last 6 Months',
     ytd: 'Year to Date'
