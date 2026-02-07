@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ErrorMessage from '../components/common/ErrorMessage';
+import Logo from '../components/common/Logo';
 import { logger } from '../utils/logger';
 
 export default function Login() {
@@ -20,14 +21,14 @@ export default function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-gray-50">
       <div className="max-w-md w-full space-y-8">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-gray-900 mb-3 tracking-tight">Welcome to Omnia</h1>
-          <p className="text-base text-gray-600 font-light">Healthcare Operations Management</p>
+        <div className="flex flex-col items-center">
+          <Logo size="large" showText={true} className="items-center mb-6" />
+          <h1 className="text-3xl font-bold text-gray-900 text-center">Welcome to Omnia</h1>
         </div>
         
         <div className="card p-8 space-y-6">
           <p className="text-sm text-gray-600 leading-relaxed">
-            Sign in with your Microsoft account to continue.
+            Sign in with your Omnia account to continue.
           </p>
           
           {error && (
@@ -41,7 +42,7 @@ export default function Login() {
             disabled={loading}
             className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? 'Redirecting to Microsoft...' : 'Sign in with Microsoft'}
+            {loading ? 'Signing in...' : 'Sign In'}
           </button>
           
           <p className="text-xs text-gray-500 text-center leading-relaxed">
