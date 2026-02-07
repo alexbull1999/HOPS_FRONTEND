@@ -1,9 +1,31 @@
-import { ChevronLeft, Activity } from 'lucide-react';
+import { ChevronLeft, Activity, Eye, PersonStanding } from 'lucide-react';
 import MetricCard from './MetricCard';
 import ConsultantRow from './ConsultantRow';
 import { CardSkeleton, RowSkeleton } from '../common/LoadingSpinner';
 import ErrorMessage from '../common/ErrorMessage';
 import { getMetricLabel } from '../../utils/constants';
+
+/**
+ * Get the appropriate icon for a specialty
+ * @param {string} specialtyName - Name of the specialty
+ * @returns {JSX.Element} Icon component
+ */
+const getSpecialtyIcon = (specialtyName) => {
+  const name = specialtyName.toLowerCase();
+  
+  if (name.includes('ophthal') || name.includes('eye')) {
+    return <Eye className="text-blue-600" size={28} />;
+  }
+  if (name.includes('ortho') || name.includes('orthop')) {
+    return <PersonStanding className="text-blue-600" size={28} />;
+  }
+  if (name.includes('cardio')) {
+    return <Activity className="text-blue-600" size={28} />;
+  }
+  
+  // Default icon
+  return <Activity className="text-blue-600" size={28} />;
+};
 
 /**
  * SpecialtyView component - displays specialty-level metrics and consultant list
@@ -108,7 +130,7 @@ const SpecialtyView = ({
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-14 h-14 bg-blue-100 rounded-lg flex items-center justify-center">
-            <Activity className="text-blue-600" size={28} />
+            {getSpecialtyIcon(data.name)}
           </div>
           <div>
             <h2 className="text-2xl font-bold text-gray-900">{data.name}</h2>

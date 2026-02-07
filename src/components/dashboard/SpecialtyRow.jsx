@@ -1,5 +1,27 @@
-import { ChevronRight, Activity } from 'lucide-react';
+import { ChevronRight, Activity, Eye, PersonStanding } from 'lucide-react';
 import { getMetricLabel, getMetricColorClasses } from '../../utils/constants';
+
+/**
+ * Get the appropriate icon for a specialty
+ * @param {string} specialtyName - Name of the specialty
+ * @returns {JSX.Element} Icon component
+ */
+const getSpecialtyIcon = (specialtyName) => {
+  const name = specialtyName.toLowerCase();
+  
+  if (name.includes('ophthal') || name.includes('eye')) {
+    return <Eye className="text-primary-600" size={26} strokeWidth={2} />;
+  }
+  if (name.includes('ortho') || name.includes('orthop')) {
+    return <PersonStanding className="text-primary-600" size={26} strokeWidth={2} />;
+  }
+  if (name.includes('cardio')) {
+    return <Activity className="text-primary-600" size={26} strokeWidth={2} />;
+  }
+  
+  // Default icon
+  return <Activity className="text-primary-600" size={26} strokeWidth={2} />;
+};
 
 /**
  * SpecialtyRow component - displays specialty summary with metrics
@@ -23,7 +45,7 @@ const SpecialtyRow = ({ specialty, onClick, activeTab }) => {
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center shadow-xs">
-            <Activity className="text-primary-600" size={26} strokeWidth={2} />
+            {getSpecialtyIcon(specialty.name)}
           </div>
           <div>
             <h3 className="text-lg font-semibold text-gray-900 tracking-tight">{specialty.name}</h3>
