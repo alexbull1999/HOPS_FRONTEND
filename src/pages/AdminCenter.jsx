@@ -6,6 +6,7 @@ import { useMemberships, useAllowedEmails, useAddAllowedEmail, useUpdateMembersh
 import { formatUserForDisplay, filterUsers, isUserAdmin } from '../utils/adminHelpers';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 import UserTable from '../components/admin/UserTable';
+import InviteTable from '../components/admin/InviteTable';
 import UserSearchBar from '../components/admin/UserSearchBar';
 import AddUserModal from '../components/admin/AddUserModal';
 import EditUserModal from '../components/admin/EditUserModal';
@@ -48,8 +49,8 @@ export default function AdminCenter() {
     return memberships.map(membership => ({
       id: membership.membership_id,
       email: membership.user_email,
-      firstName: membership.user_first_name || 'Unknown',
-      lastName: membership.user_last_name || 'User',
+      firstName: membership.user_given_name || 'Unknown',
+      lastName: membership.user_family_name || 'User',
       role: membership.role,
       isAdmin: membership.role === 'admin',
       createdAt: membership.joined_at,
@@ -383,11 +384,9 @@ export default function AdminCenter() {
                     Once they log in, they'll appear in the Members tab.
                   </p>
                 </div>
-                <UserTable
-                  users={filteredInvites}
-                  onEdit={null} // Can't edit invites, only cancel them
+                <InviteTable
+                  invites={filteredInvites}
                   onDelete={setDeletingUser}
-                  currentUserEmail={null}
                 />
               </div>
             )}
