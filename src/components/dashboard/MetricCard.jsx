@@ -26,6 +26,26 @@ const MetricCard = ({
 }) => {
   const colorClasses = getMetricColorClasses(variance, metricType);
   
+  /**
+   * Get text color class for the metric value based on performance
+   */
+  const getValueColorClass = () => {
+    if (variance === null || variance === undefined) return 'text-gray-900';
+    
+    // Green: On track or exceeding (within ±5% or better)
+    if (variance >= -5) {
+      return 'text-green-600';
+    }
+    // Yellow: Slightly off track (-5% to -15%)
+    else if (variance >= -15) {
+      return 'text-yellow-600';
+    }
+    // Red: Significantly off track (< -15%)
+    else {
+      return 'text-red-600';
+    }
+  };
+  
   return (
     <div 
       onClick={onClick}
@@ -39,7 +59,7 @@ const MetricCard = ({
       
       <div className="flex items-end justify-between">
         <div>
-          <div className={`${size === 'small' ? 'text-2xl' : 'text-3xl'} font-bold text-gray-900 tracking-tight`}>
+          <div className={`${size === 'small' ? 'text-2xl' : 'text-3xl'} font-bold ${getValueColorClass()} tracking-tight`}>
             {actual !== null && actual !== undefined ? actual.toFixed(1) : '-'}
           </div>
           {target !== null && target !== undefined && (
