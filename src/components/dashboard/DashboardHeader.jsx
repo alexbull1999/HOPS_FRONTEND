@@ -5,6 +5,8 @@ import UserProfileDropdown from '../common/UserProfileDropdown';
 import TrustSwitcher from '../common/TrustSwitcher';
 import DateRangeFilter from './DateRangeFilter';
 import { TABS, TAB_LABELS } from '../../utils/constants';
+import { useAuth } from '../../context/AuthContext';
+import { isUserAdmin } from '../../utils/adminHelpers';
 
 /**
  * DashboardHeader component - top navigation bar for dashboard
@@ -22,8 +24,12 @@ const DashboardHeader = ({
   onDateRangeChange 
 }) => {
   const location = useLocation();
+  const { user, selectedTrustId } = useAuth();
 
   const isActive = (path) => location.pathname === path;
+  
+  // Check if user is admin to show Upload link
+  const isAdmin = isUserAdmin(user, selectedTrustId);
 
   return (
     <div className="bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-10 shadow-xs">
@@ -48,19 +54,22 @@ const DashboardHeader = ({
                 Dashboard
               </div>
             </Link>
-            <Link
-              to="/upload"
-              className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                isActive('/upload')
-                  ? 'bg-primary-50 text-primary-700 shadow-xs'
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <Upload size={18} strokeWidth={2} />
-                Upload
-              </div>
-            </Link>
+            {/* Only show Upload link to admin users */}
+            {isAdmin && (
+              <Link
+                to="/upload"
+                className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                  isActive('/upload')
+                    ? 'bg-primary-50 text-primary-700 shadow-xs'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Upload size={18} strokeWidth={2} />
+                  Upload
+                </div>
+              </Link>
+            )}
             <Link
               to="/forecasting"
               className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
