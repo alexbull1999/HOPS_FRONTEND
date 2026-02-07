@@ -113,7 +113,45 @@ export default function Dashboard() {
   // Generate trend data - will use real data from API when available
   const getTrendData = () => {
     if (trendQuery.data && trendQuery.data.trendData) {
-      return trendQuery.data.trendData;
+      const apiData = trendQuery.data.trendData;
+      
+      // Fix backend data to show previous month as current and reverse order if needed
+      // Backend should fix this, but we'll handle it client-side for now
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const currentDate = new Date();
+      const previousMonth = (currentDate.getMonth() - 1 + 12) % 12;
+      const previousMonthName = months[previousMonth];
+      
+      // Check if data needs to be corrected
+      if (apiData.length > 0) {
+        const lastMonth = apiData[apiData.length - 1].month;
+        const currentMonthName = months[currentDate.getMonth()];
+        
+        // If last item shows current month instead of previous month, we need to fix it
+        if (lastMonth === currentMonthName && lastMonth !== previousMonthName) {
+          // Shift data back by one month
+          return apiData.map((item, idx) => {
+            const newMonthIndex = (previousMonth - (apiData.length - 1 - idx) + 12) % 12;
+            return {
+              ...item,
+              month: months[newMonthIndex]
+            };
+          });
+        }
+        
+        // Check if data is in reverse order (newest first instead of oldest first)
+        if (apiData.length >= 2) {
+          const firstMonthIdx = months.indexOf(apiData[0].month);
+          const secondMonthIdx = months.indexOf(apiData[1].month);
+          
+          // If first month comes after second month in calendar, data is reversed
+          if (firstMonthIdx > secondMonthIdx && !(firstMonthIdx === 11 && secondMonthIdx === 0)) {
+            return [...apiData].reverse();
+          }
+        }
+      }
+      
+      return apiData;
     }
     // Fallback to generated data if API doesn't provide it yet
     if (selectedMetric) {

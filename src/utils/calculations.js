@@ -167,13 +167,15 @@ export const aggregateMetric = (entities, metricKey) => {
  * @returns {Array} Array of trend data points
  */
 export const generateTrendData = (baseline, variance, periods = 6) => {
-  const months = ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'];
-  const currentMonth = new Date().getMonth();
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const currentDate = new Date();
+  // Use previous month since data is uploaded at end of month
+  const previousMonth = (currentDate.getMonth() - 1 + 12) % 12;
   
-  // Get the last N months
+  // Get the last N months, ending with previous month
   const trendMonths = [];
   for (let i = periods - 1; i >= 0; i--) {
-    const monthIndex = (currentMonth - i + 12) % 12;
+    const monthIndex = (previousMonth - i + 12) % 12;
     trendMonths.push(months[monthIndex]);
   }
   
