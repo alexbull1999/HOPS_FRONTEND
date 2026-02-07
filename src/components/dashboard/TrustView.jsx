@@ -1,4 +1,5 @@
 import SpecialtyRow from './SpecialtyRow';
+import TrustSummaryCard from './TrustSummaryCard';
 import { RowSkeleton } from '../common/LoadingSpinner';
 import ErrorMessage from '../common/ErrorMessage';
 
@@ -70,11 +71,18 @@ const TrustView = ({
   // Success state with data
   return (
     <div>
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Trust Overview</h2>
-        <p className="text-gray-600">
+      {/* Trust Summary Card */}
+      <TrustSummaryCard 
+        specialties={data.specialties}
+        activeTab={activeTab}
+      />
+      
+      {/* Specialties Section Header */}
+      <div className="mb-4">
+        <h3 className="text-lg font-semibold text-gray-900">Specialty Performance</h3>
+        <p className="text-sm text-gray-600">
           {data.specialties.length} {data.specialties.length === 1 ? 'specialty' : 'specialties'} - 
-          Select a specialty to view detailed performance
+          Click on any specialty to view detailed consultant-level data
         </p>
       </div>
       
