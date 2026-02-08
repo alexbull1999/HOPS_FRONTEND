@@ -26,15 +26,47 @@ const MetricTrendModal = ({
 
   const colorClasses = getMetricColorClasses(metric.variance, metric.type);
 
-  const getTrendAnalysis = (variance) => {
-    if (variance > 20) {
-      return 'This metric is significantly above target and requires immediate attention. Consider implementing corrective measures.';
-    } else if (variance > 10) {
-      return 'This metric is moderately above target. Monitor closely and plan interventions if trend continues.';
-    } else if (variance < -10) {
-      return 'This metric is performing well below target/benchmark. Excellent performance - consider sharing best practices.';
+  const getTrendAnalysis = (variance, metricType) => {
+    // Determine if this is a "lower is better" metric (rates, cancellations, etc.)
+    const lowerIsBetter = metricType && (
+      metricType.toLowerCase().includes('rate') ||
+      metricType.toLowerCase().includes('dna') ||
+      metricType.toLowerCase().includes('hic') ||
+      metricType.toLowerCase().includes('pic') ||
+      metricType.toLowerCase().includes('cancellation') ||
+      metricType.toLowerCase().includes('late') ||
+      metricType.toLowerCase().includes('early')
+    );
+    
+    // For "lower is better" metrics, negative variance is GOOD
+    // For "higher is better" metrics, positive variance is GOOD
+    
+    if (lowerIsBetter) {
+      // For rates (lower is better): negative variance = performing better than target
+      if (variance <= -20) {
+        return 'Excellent performance - significantly better than target. Consider sharing best practices with other teams.';
+      } else if (variance <= -10) {
+        return 'Good performance - performing better than target. Continue current practices.';
+      } else if (variance >= 10) {
+        return 'Performance is above target threshold. Review practices and implement improvement actions.';
+      } else if (variance >= 20) {
+        return 'Performance is significantly above target threshold. Requires immediate attention and corrective measures.';
+      } else {
+        return 'Performance is near target. Continue monitoring and maintain current practices.';
+      }
     } else {
-      return 'This metric is within acceptable range. Continue current practices and monitor for any changes.';
+      // For counts/efficiency (higher is better): positive variance = performing better than target
+      if (variance >= 20) {
+        return 'Excellent performance - significantly exceeding target. Consider sharing best practices with other teams.';
+      } else if (variance >= 10) {
+        return 'Good performance - exceeding target. Continue current practices.';
+      } else if (variance <= -10) {
+        return 'Performance is below target. Review practices and implement improvement actions.';
+      } else if (variance <= -20) {
+        return 'Performance is significantly below target. Requires immediate attention and corrective measures.';
+      } else {
+        return 'Performance is near target. Continue monitoring and maintain current practices.';
+      }
     }
   };
 
@@ -147,7 +179,7 @@ const MetricTrendModal = ({
               <div className={`${colorClasses.bg} border ${colorClasses.border} rounded-lg p-4`}>
                 <div className={`font-semibold ${colorClasses.text} mb-2`}>Trend Analysis</div>
                 <div className={`text-sm ${colorClasses.text}`}>
-                  {getTrendAnalysis(metric.variance)}
+                  {getTrendAnalysis(metric.variance, metric.type)}
                 </div>
               </div>
             </>

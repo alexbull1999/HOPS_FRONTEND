@@ -1,15 +1,73 @@
-import { ArrowLeft, Upload as UploadIcon, HelpCircle } from 'lucide-react';
+import { ArrowLeft, Upload as UploadIcon, HelpCircle, Shield, AlertCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { isUserAdmin } from '../utils/adminHelpers';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 import UploadWizard from '../components/upload/UploadWizard';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 
 /**
  * Upload Page
  * Main page for uploading data files
- * Accessible only to authenticated users
+ * Accessible only to admin users
  */
 export default function Upload() {
   const navigate = useNavigate();
+  const { user, selectedTrustId, loading } = useAuth();
+
+  // Check if user is admin
+  const isAdmin = isUserAdmin(user, selectedTrustId);
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <DashboardHeader />
+        <div className="flex items-center justify-center py-20">
+          <LoadingSpinner size="large" />
+        </div>
+      </div>
+    );
+  }
+
+  // Access denied for non-admin users
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <DashboardHeader />
+        <div className="max-w-3xl mx-auto px-6 py-12">
+          <div className="bg-white rounded-lg border border-gray-200 p-8 shadow-sm">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                <Shield className="text-red-600" size={24} />
+              </div>
+              <div className="flex-1">
+                <h2 className="text-xl font-bold text-gray-900 mb-2">Admin Access Required</h2>
+                <p className="text-gray-600 mb-4 leading-relaxed">
+                  You do not have permission to access the Upload Portal. Only trust administrators 
+                  can upload data to maintain information governance standards.
+                </p>
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                  <div className="flex items-start gap-3">
+                    <AlertCircle className="text-blue-600 flex-shrink-0 mt-0.5" size={18} />
+                    <p className="text-sm text-blue-900">
+                      If you need to upload data, please contact your trust administrator to request admin access.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => navigate('/dashboard')}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                >
+                  Return to Dashboard
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50/50">

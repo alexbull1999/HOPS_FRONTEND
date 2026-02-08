@@ -26,6 +26,75 @@ const MetricCard = ({
 }) => {
   const colorClasses = getMetricColorClasses(variance, metricType);
   
+  /**
+   * Format the metric value for display
+   */
+  const formatValue = (value) => {
+    if (value === null || value === undefined) return '-';
+    
+    // Check if this is a percentage/rate metric
+    const isPercentage = metricType && (
+      metricType.toLowerCase().includes('rate') ||
+      metricType.toLowerCase().includes('ratio') ||
+      metricType.toLowerCase().includes('util') ||
+      metricType.toLowerCase().includes('cancellation')
+    );
+    
+    return isPercentage ? `${value.toFixed(1)}%` : value.toFixed(1);
+  };
+
+  /**
+   * Format the target value for display
+   */
+  const formatTarget = (value) => {
+    if (value === null || value === undefined) return '-';
+    
+    // Check if this is a percentage/rate metric
+    const isPercentage = metricType && (
+      metricType.toLowerCase().includes('rate') ||
+      metricType.toLowerCase().includes('ratio') ||
+      metricType.toLowerCase().includes('util') ||
+      metricType.toLowerCase().includes('cancellation')
+    );
+    
+    return isPercentage ? `${value.toFixed(1)}%` : value.toFixed(1);
+  };
+  
+  /**
+   * Get text color class for the metric value based on performance
+   */
+  const getValueColorClass = () => {
+    if (variance === null || variance === undefined) return 'text-gray-900';
+    
+    // Determine if this is a "lower is better" metric
+    const lowerIsBetter = metricType && (
+      metricType.toLowerCase().includes('rate') ||
+      metricType.toLowerCase().includes('dna') ||
+      metricType.toLowerCase().includes('hic') ||
+      metricType.toLowerCase().includes('pic') ||
+      metricType.toLowerCase().includes('cancellation') ||
+      metricType.toLowerCase().includes('late') ||
+      metricType.toLowerCase().includes('early')
+    );
+    
+    // For "lower is better" metrics, negative variance is GOOD
+    // For "higher is better" metrics, positive variance is GOOD
+    const effectiveVariance = lowerIsBetter ? -variance : variance;
+    
+    // Green: On track or exceeding
+    if (effectiveVariance >= -5) {
+      return 'text-green-600';
+    }
+    // Yellow: Slightly off track
+    else if (effectiveVariance >= -15) {
+      return 'text-yellow-600';
+    }
+    // Red: Significantly off track
+    else {
+      return 'text-red-600';
+    }
+  };
+  
   return (
     <div 
       onClick={onClick}
@@ -39,12 +108,12 @@ const MetricCard = ({
       
       <div className="flex items-end justify-between">
         <div>
-          <div className={`${size === 'small' ? 'text-2xl' : 'text-3xl'} font-bold text-gray-900 tracking-tight`}>
-            {actual !== null && actual !== undefined ? actual.toFixed(1) : '-'}
+          <div className={`${size === 'small' ? 'text-2xl' : 'text-3xl'} font-bold ${getValueColorClass()} tracking-tight`}>
+            {formatValue(actual)}
           </div>
           {target !== null && target !== undefined && (
             <div className="text-xs text-gray-500 mt-1.5 font-medium">
-              Target: {target.toFixed(1)}
+              Target: {formatTarget(target)}
             </div>
           )}
         </div>

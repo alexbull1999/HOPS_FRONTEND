@@ -1,29 +1,45 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Menu, X, AlertCircle } from 'lucide-react';
 import Logo from '../common/Logo';
 import UserProfileDropdown from '../common/UserProfileDropdown';
 import { useAuth } from '../../context/AuthContext';
+import { isUserAdmin } from '../../utils/adminHelpers';
 import { logger } from '../../utils/logger';
 
 export default function Navigation() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [logoutError, setLogoutError] = useState(null);
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, logout, user, selectedTrustId } = useAuth();
 
-  const navLinks = isAuthenticated
-    ? [
+  // Check if user is admin
+  const isAdmin = isUserAdmin(user, selectedTrustId);
+
+  // Build navigation links based on auth status and admin role
+  const navLinks = useMemo(() => {
+    if (isAuthenticated) {
+      const links = [
         { name: 'Dashboard', href: '/dashboard' },
-        { name: 'Upload Data', href: '/upload' },
-        { name: 'Forecasting', href: '/forecasting' },
-      ]
-    : [
-        { name: 'Home', href: '/' },
-        { name: 'Features', href: '/features' },
-        { name: 'About', href: '/about' },
-        { name: 'Pricing', href: '/pricing' },
-        { name: 'Contact', href: '/contact' },
       ];
+      
+      // Only add Upload link for admins
+      if (isAdmin) {
+        links.push({ name: 'Upload Data', href: '/upload' });
+      }
+      
+      links.push({ name: 'Forecasting', href: '/forecasting' });
+      
+      return links;
+    }
+    
+    return [
+      { name: 'Home', href: '/' },
+      { name: 'Features', href: '/features' },
+      { name: 'About', href: '/about' },
+      { name: 'Pricing', href: '/pricing' },
+      { name: 'Contact', href: '/contact' },
+    ];
+  }, [isAuthenticated, isAdmin]);
 
   const handleLogout = async () => {
     setLogoutError(null);
