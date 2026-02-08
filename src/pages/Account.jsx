@@ -1,49 +1,46 @@
-import { User, Mail, Building2, Shield, Calendar, CheckCircle2 } from 'lucide-react';
+import { User, Mail, Building2, Shield, CheckCircle2 } from 'lucide-react';
 import Navigation from '../components/marketing/Navigation';
 import { useAuth } from '../context/AuthContext';
+import { isUserAdmin } from '../utils/adminHelpers';
 
 export default function Account() {
-  const { user, account } = useAuth();
+  const { user, selectedTrust, selectedTrustId } = useAuth();
 
-  // Format date
-  const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
-    try {
-      return new Date(dateString).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
-    } catch {
-      return dateString;
-    }
+  // Get full name from user data
+  const getFullName = () => {
+    if (!user) return 'Not available';
+    const firstName = user.given_name || '';
+    const lastName = user.family_name || '';
+    return firstName || lastName ? `${firstName} ${lastName}`.trim() : 'Not available';
+  };
+
+  // Get role display
+  const getRoleDisplay = () => {
+    if (!selectedTrust) return 'Not available';
+    const isAdmin = isUserAdmin(user, selectedTrustId);
+    return isAdmin ? 'Administrator' : 'Standard User';
   };
 
   const infoItems = [
     {
       icon: Mail,
       label: 'Email',
-      value: user?.email || account?.username || 'Not available',
+      value: user?.email || selectedTrust?.user_email || 'Not available',
     },
     {
       icon: User,
       label: 'Full Name',
-      value: user?.name || user?.displayName || 'Not available',
+      value: getFullName(),
     },
     {
       icon: Building2,
       label: 'NHS Trust',
-      value: user?.trust_name || user?.organization || 'Not available',
+      value: selectedTrust?.trust_name || 'Not available',
     },
     {
       icon: Shield,
       label: 'Role',
-      value: user?.role || user?.user_role || 'Standard User',
-    },
-    {
-      icon: Calendar,
-      label: 'Account Created',
-      value: formatDate(user?.created_at || user?.createdAt),
+      value: getRoleDisplay(),
     },
   ];
 
@@ -57,13 +54,14 @@ export default function Account() {
           <div className="flex items-center gap-5">
             {/* Large Avatar */}
             <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-primary-600 to-primary-700 text-white flex items-center justify-center font-bold text-3xl shadow-lg">
-              {user?.name ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 
-               user?.email ? user.email[0].toUpperCase() : 'U'}
+              {user?.given_name && user?.family_name ? 
+                `${user.given_name[0]}${user.family_name[0]}`.toUpperCase() :
+                user?.email ? user.email[0].toUpperCase() : 'U'}
             </div>
             
             <div>
               <h1 className="text-4xl font-bold text-gray-900 tracking-tight">
-                {user?.name || 'My Account'}
+                {getFullName() !== 'Not available' ? getFullName() : 'My Account'}
               </h1>
               <p className="text-gray-600 mt-2 font-light">
                 Manage your account information and settings
@@ -111,7 +109,7 @@ export default function Account() {
               </div>
               <div>
                 <p className="text-base font-semibold text-gray-900">
-                  Signed in with Microsoft Entra ID
+                  Signed in with Omnia
                 </p>
                 <p className="text-sm text-gray-500 mt-1 leading-relaxed">
                   Your account is secured with enterprise authentication
@@ -137,20 +135,6 @@ export default function Account() {
                   </li>
                 ))}
               </ul>
-            </div>
-          </div>
-        )}
-
-        {/* Debug Info (Development Only) */}
-        {import.meta.env.DEV && (
-          <div className="mt-6 bg-gray-100 rounded-lg border border-gray-300 overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-300 bg-gray-200">
-              <h2 className="text-sm font-semibold text-gray-700">Debug: User Object</h2>
-            </div>
-            <div className="p-6">
-              <pre className="text-xs text-gray-600 overflow-auto">
-                {JSON.stringify(user, null, 2)}
-              </pre>
             </div>
           </div>
         )}
