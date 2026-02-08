@@ -186,20 +186,16 @@ export default function Dashboard() {
       />
 
       {/* Breadcrumb Navigation */}
-      <div className="max-w-7xl mx-auto px-6 py-4">
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          <span 
-            className={`${
-              viewLevel === VIEW_LEVELS.TRUST 
-                ? 'font-semibold text-gray-900' 
-                : 'cursor-pointer hover:text-gray-900'
-            }`} 
-            onClick={() => handleBreadcrumbClick(VIEW_LEVELS.TRUST)}
-          >
-            Trust
-          </span>
-          
-          {viewLevel !== VIEW_LEVELS.TRUST && (
+      {viewLevel !== VIEW_LEVELS.TRUST && (
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center gap-2 text-sm text-gray-600">
+            <span 
+              className="cursor-pointer hover:text-gray-900" 
+              onClick={() => handleBreadcrumbClick(VIEW_LEVELS.TRUST)}
+            >
+              Trust
+            </span>
+            
             <>
               <ChevronRight size={16} />
               <span 
@@ -213,18 +209,18 @@ export default function Dashboard() {
                 {selectedSpecialty?.name}
               </span>
             </>
-          )}
-          
-          {viewLevel === VIEW_LEVELS.CONSULTANT && (
-            <>
-              <ChevronRight size={16} />
-              <span className="font-semibold text-gray-900">
-                {selectedConsultant?.name}
-              </span>
-            </>
-          )}
+            
+            {viewLevel === VIEW_LEVELS.CONSULTANT && (
+              <>
+                <ChevronRight size={16} />
+                <span className="font-semibold text-gray-900">
+                  {selectedConsultant?.name}
+                </span>
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Main Content Area */}
       <div className="max-w-7xl mx-auto px-6 py-6">
