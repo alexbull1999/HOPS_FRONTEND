@@ -202,18 +202,21 @@ const ProjectionView = ({ scenario, specialtyFilter = null }) => {
                         <div className="text-lg font-bold text-gray-900">
                           {specialty.currentStaff.consultants} / {specialty.currentStaff.nonConsultants}
                         </div>
+                        <div className="text-xs text-gray-500">Consultants / Non-consultants</div>
                       </div>
                       <div>
                         <div className="text-xs text-gray-500 mb-1">Required Staff</div>
                         <div className="text-lg font-bold text-gray-900">
                           {finalYearData.requiredStaff.consultants} / {finalYearData.requiredStaff.nonConsultants}
                         </div>
+                        <div className="text-xs text-gray-500">Consultants / Non-consultants</div>
                       </div>
                       <div>
-                        <div className="text-xs text-gray-500 mb-1">Utilization</div>
+                        <div className="text-xs text-gray-500 mb-1">Utilization (Current Staff)</div>
                         <div className={`text-lg font-bold ${finalYearData.utilizationRate > 100 ? 'text-red-600' : 'text-gray-900'}`}>
                           {finalYearData.utilizationRate}%
                         </div>
+                        <div className="text-xs text-gray-500">vs Year {scenario.timeHorizon} demand</div>
                       </div>
                     </div>
 
@@ -264,16 +267,19 @@ const ProjectionView = ({ scenario, specialtyFilter = null }) => {
                     <div>
                       <div className="text-xs text-gray-500 mb-1">Current Staff</div>
                       <div className="text-lg font-bold text-gray-900">{specialty.currentStaff.consultants}</div>
+                      <div className="text-xs text-gray-500">Consultants</div>
                     </div>
                     <div>
                       <div className="text-xs text-gray-500 mb-1">Required Staff</div>
                       <div className="text-lg font-bold text-gray-900">{finalYearData.requiredStaff.consultants}</div>
+                      <div className="text-xs text-gray-500">Consultants</div>
                     </div>
                     <div>
-                      <div className="text-xs text-gray-500 mb-1">Utilization</div>
+                      <div className="text-xs text-gray-500 mb-1">Utilization (Current Staff)</div>
                       <div className={`text-lg font-bold ${finalYearData.utilizationRate > 100 ? 'text-red-600' : 'text-gray-900'}`}>
                         {finalYearData.utilizationRate}%
                       </div>
+                      <div className="text-xs text-gray-500">vs Year {scenario.timeHorizon} demand</div>
                     </div>
                   </div>
                 )}
