@@ -1,4 +1,4 @@
-import { ChevronLeft, Activity, Eye, PersonStanding } from 'lucide-react';
+import { ChevronLeft, Activity, Eye, PersonStanding, AlertCircle } from 'lucide-react';
 import MetricCard from './MetricCard';
 import ConsultantRow from './ConsultantRow';
 import { CardSkeleton, RowSkeleton } from '../common/LoadingSpinner';
@@ -114,6 +114,74 @@ const SpecialtyView = ({
   const metricKeys = data.metrics ? Object.keys(data.metrics) : [];
   const consultants = data.consultants || [];
 
+  // Generate insights based on specialty metrics
+  const generateInsights = () => {
+    const insights = [];
+    const metrics = data.metrics;
+    
+    if (!metrics || metricKeys.length === 0) {
+      return ['Performance data will appear here once available.'];
+    }
+    
+    // Check first metric (typically Clinics/Sessions Done)
+    const firstMetric = metrics[metricKeys[0]];
+    if (firstMetric && firstMetric.variance < -5) {
+      insights.push(`${getMetricLabel(metricKeys[0], activeTab)} running ${Math.abs(firstMetric.variance).toFixed(1)}% below plan across specialty - review scheduling and capacity`);
+    } else if (firstMetric && firstMetric.variance > 10) {
+      insights.push(`${getMetricLabel(metricKeys[0], activeTab)} exceeding plan by ${firstMetric.variance.toFixed(1)}% - strong performance across specialty`);
+    }
+    
+    // Check for elevated rate metrics (DNA, HIC, PIC, etc.)
+    metricKeys.forEach(key => {
+      const metric = metrics[key];
+      if (['dnaRate', 'hicRate', 'picRate', 'cancellations', 'lateStarts', 'earlyFinish'].includes(key)) {
+        // For rates, positive variance means performing worse than target
+        if (metric.variance > 30) {
+          insights.push(`${getMetricLabel(key, activeTab)} significantly above target - investigate root causes and implement improvement actions`);
+        }
+      }
+    });
+    
+    // Check for excellent performance in rate metrics
+    const excellentMetrics = metricKeys.filter(key => {
+      const metric = metrics[key];
+      const lowerIsBetter = ['dnaRate', 'hicRate', 'picRate', 'cancellations', 'lateStarts', 'earlyFinish'];
+      // For "lower is better" metrics, negative variance is good
+      return lowerIsBetter.includes(key) && metric.variance < -20;
+    });
+    
+    if (excellentMetrics.length > 0) {
+      insights.push(`Excellent performance in ${excellentMetrics.map(k => getMetricLabel(k, activeTab).toLowerCase()).join(', ')} across specialty`);
+    }
+    
+    // Check for underperforming efficiency metrics
+    const underperformingMetrics = metricKeys.filter(key => {
+      const metric = metrics[key];
+      const higherIsBetter = ['patientsPerClinic', 'patientsPerSession', 'touchtimeUtil'];
+      // For "higher is better" metrics, negative variance is bad
+      return higherIsBetter.includes(key) && metric.variance < -15;
+    });
+    
+    if (underperformingMetrics.length > 0) {
+      insights.push(`${underperformingMetrics.map(k => getMetricLabel(k, activeTab)).join(', ')} below target - review consultant practices and capacity planning`);
+    }
+    
+    // Add consultant count insight if relevant
+    if (consultants.length === 0) {
+      insights.push('No consultants assigned to this specialty');
+    } else if (consultants.length < 3) {
+      insights.push(`Limited consultant capacity (${consultants.length} ${consultants.length === 1 ? 'consultant' : 'consultants'}) - may impact service delivery`);
+    }
+    
+    if (insights.length === 0) {
+      insights.push('Performance generally in line with targets across the specialty');
+    }
+    
+    return insights;
+  };
+  
+  const insights = generateInsights();
+
   // Success state with data
   return (
     <div>
@@ -140,6 +208,21 @@ const SpecialtyView = ({
           </div>
         </div>
       </div>
+      
+      {/* Key Insights */}
+      {insights.length > 0 && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 flex items-start gap-3">
+          <AlertCircle className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
+          <div>
+            <div className="font-semibold text-blue-900 mb-1">Key Insights</div>
+            <div className="text-sm text-blue-800">
+              {insights.map((insight, idx) => (
+                <div key={idx}>• {insight}</div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       
       {/* Metric Cards */}
       {metricKeys.length > 0 && (
