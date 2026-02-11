@@ -114,20 +114,15 @@ export const calculateOutpatientsProjections = (specialty, growthRates, timeHori
     const additionalConsultantDemand = consultantDemand - baselineConsultantDemand;
     const additionalNonConsultantDemand = nonConsultantDemand - baselineNonConsultantDemand;
 
-    // Calculate capacity PER individual staff member based on ACTUAL current performance
-    // The backend provides theoretical capacity, but we should use actual current demand
-    // to represent what staff are actually achieving
-    const actualCapacityPerConsultant = specialty.staff.consultants > 0 
-      ? baselineConsultantDemand / specialty.staff.consultants 
-      : 0;
-    const actualCapacityPerNonConsultant = specialty.staff.nonConsultants > 0 
-      ? baselineNonConsultantDemand / specialty.staff.nonConsultants 
-      : 0;
+    // Use backend's per-consultant capacity directly
+    // Backend already provides annualized patients per consultant/non-consultant from 12-month actuals
+    const capacityPerConsultant = consultantPatientsPerYear;
+    const capacityPerNonConsultant = nonConsultantPatientsPerYear;
 
     // Apply utilization adjustment
     // If improving from current utilization to target (e.g., 86% to 100%), each staff member can handle more
-    const adjustedCapacityPerConsultant = actualCapacityPerConsultant * utilizationFactor;
-    const adjustedCapacityPerNonConsultant = actualCapacityPerNonConsultant * utilizationFactor;
+    const adjustedCapacityPerConsultant = capacityPerConsultant * utilizationFactor;
+    const adjustedCapacityPerNonConsultant = capacityPerNonConsultant * utilizationFactor;
 
     // Calculate additional staff needed based on additional demand
     const additionalStaff = {
@@ -217,16 +212,13 @@ export const calculateTheatresProjections = (specialty, growthRate, timeHorizon,
     const baselineDemand = specialty.demand.totalOperations;
     const additionalDemand = demand.totalOperations - baselineDemand;
 
-    // Calculate capacity PER individual consultant based on ACTUAL current performance
-    // The backend provides theoretical capacity, but we should use actual current demand
-    // to represent what consultants are actually achieving
-    const actualCapacityPerConsultant = specialty.staff.consultants > 0 
-      ? baselineDemand / specialty.staff.consultants 
-      : 0;
+    // Use backend's per-consultant capacity directly
+    // Backend already provides annualized patients per consultant from 12-month actuals
+    const capacityPerConsultant = consultantPatientsPerYear;
 
     // Apply utilization adjustment
-    // If they improve from current to 100%, they can handle more
-    const adjustedCapacityPerConsultant = actualCapacityPerConsultant * utilizationFactor;
+    // If improving from current to target utilization, each staff can handle more
+    const adjustedCapacityPerConsultant = capacityPerConsultant * utilizationFactor;
 
     // Calculate additional staff needed based on additional demand
     const additionalStaff = {
@@ -234,22 +226,6 @@ export const calculateTheatresProjections = (specialty, growthRate, timeHorizon,
         ? Math.ceil(additionalDemand / adjustedCapacityPerConsultant) 
         : 0
     };
-
-    // Debug for theatres
-    if (year === timeHorizon) {
-      console.log(`\n=== ${specialty.name} Theatres Year ${year} ===`);
-      console.log('Baseline operations:', baselineDemand);
-      console.log('Year 5 operations:', demand.totalOperations);
-      console.log('Additional operations:', additionalDemand);
-      console.log('Current staff:', specialty.staff.consultants);
-      console.log('Theoretical capacity from backend:', consultantPatientsPerYear, '(', (consultantPatientsPerYear / specialty.staff.consultants), 'per consultant)');
-      console.log('Actual capacity per consultant (baseline/staff):', actualCapacityPerConsultant);
-      console.log('Utilization factor:', utilizationFactor);
-      console.log('Adjusted capacity per consultant:', adjustedCapacityPerConsultant);
-      console.log('Division:', additionalDemand / adjustedCapacityPerConsultant);
-      console.log('Additional staff (after Math.ceil):', additionalStaff.consultants);
-      console.log('Required staff:', specialty.staff.consultants + additionalStaff.consultants);
-    }
 
     // Required staff = current staff + additional staff
     const requiredStaff = {
