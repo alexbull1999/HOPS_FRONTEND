@@ -111,3 +111,42 @@ export async function deleteAllowedEmail(id) {
   }
 }
 
+/**
+ * Get specialty targets for the trust
+ * Returns trust defaults and all specialty targets with inheritance
+ * @param {string} trustId - The trust ID
+ * @returns {Promise<Object>} Trust defaults and specialties with targets
+ */
+export async function getSpecialtyTargets(trustId) {
+  try {
+    logger.log(`Fetching specialty targets for trust: ${trustId}`);
+    const response = await api.get(`/api/targets/specialties?trustId=${trustId}`);
+    logger.log(`✓ Fetched targets for ${response.data.specialties?.length || 0} specialties`);
+    return response.data;
+  } catch (error) {
+    logger.errorProd('Failed to fetch specialty targets', error);
+    throw error;
+  }
+}
+
+/**
+ * Update specialty targets
+ * @param {string} trustId - The trust ID
+ * @param {string} specialtyId - The specialty ID
+ * @param {Object} data - Update data
+ * @param {Object} data.outpatient_targets - Outpatient targets (partial update)
+ * @param {Object} data.theatre_targets - Theatre targets (partial update)
+ * @returns {Promise<Object>} Updated specialty with targets
+ */
+export async function updateSpecialtyTargets(trustId, specialtyId, data) {
+  try {
+    logger.log(`Updating targets for specialty: ${specialtyId}`);
+    const response = await api.put(`/api/targets/specialties/${specialtyId}?trustId=${trustId}`, data);
+    logger.log('✓ Successfully updated specialty targets');
+    return response.data;
+  } catch (error) {
+    logger.errorProd(`Failed to update specialty targets for ${specialtyId}`, error);
+    throw error;
+  }
+}
+

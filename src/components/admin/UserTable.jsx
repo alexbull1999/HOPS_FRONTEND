@@ -120,6 +120,7 @@ export default function UserTable({ users, onEdit, onDelete, currentUserEmail })
                   <div className="flex items-center justify-end gap-2">
                     {onEdit && (
                       <button
+                        key="edit"
                         onClick={() => onEdit(user)}
                         className="p-1.5 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
                         title="Edit role"
@@ -128,6 +129,7 @@ export default function UserTable({ users, onEdit, onDelete, currentUserEmail })
                       </button>
                     )}
                     <button
+                      key="delete"
                       onClick={() => onDelete(user)}
                       disabled={isCurrentUser(user.email)}
                       className="p-1.5 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"

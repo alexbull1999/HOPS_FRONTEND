@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { X, Save } from 'lucide-react';
+import TargetInput from './TargetInput';
 
 /**
  * EditTargetsModal - modal for editing specialty targets
  * 
  * @param {Object} props
  * @param {Object} props.specialty - Specialty object
+ * @param {Object} props.trustDefaults - Trust default targets
  * @param {Function} props.onClose - Close handler
  * @param {Function} props.onSave - Save handler
  * @param {boolean} props.isLoading - Loading state
  */
-const EditTargetsModal = ({ specialty, onClose, onSave, isLoading }) => {
+const EditTargetsModal = ({ specialty, trustDefaults, onClose, onSave, isLoading }) => {
   const [outpatientTargets, setOutpatientTargets] = useState({
     patientsPerClinic: specialty.outpatientTargets?.patientsPerClinic || '',
     firstFollowRatio: specialty.outpatientTargets?.firstFollowRatio || '',
@@ -73,118 +75,71 @@ const EditTargetsModal = ({ specialty, onClose, onSave, isLoading }) => {
         <form onSubmit={handleSubmit} className="p-6">
           {/* Info Box */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-            <p className="text-sm text-blue-900">
-              Set target values for key metrics. Leave blank to keep existing values or remove targets.
+            <p className="text-sm text-blue-900 mb-2">
+              <strong>How targets work:</strong>
             </p>
+            <ul className="text-sm text-blue-800 space-y-1 ml-4 list-disc">
+              <li>Set specialty-specific targets to override trust defaults</li>
+              <li>Leave fields empty to inherit from trust defaults</li>
+              <li>Click the reset icon to revert a field to trust default</li>
+              {trustDefaults && (
+                <li className="font-medium">Trust defaults are shown below each field</li>
+              )}
+            </ul>
           </div>
 
           {/* Outpatient Targets */}
           <div className="mb-8">
             <h4 className="text-lg font-semibold text-gray-900 mb-4">Outpatient Targets</h4>
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Patients Per Clinic
-                  <span className="text-gray-500 font-normal ml-2">(e.g., 9.5)</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  value={outpatientTargets.patientsPerClinic}
-                  onChange={(e) => setOutpatientTargets({
-                    ...outpatientTargets,
-                    patientsPerClinic: e.target.value
-                  })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter target value"
-                />
-              </div>
+              <TargetInput
+                label="Patients Per Clinic"
+                helpText="(e.g., 9.5)"
+                value={outpatientTargets.patientsPerClinic}
+                onChange={(val) => setOutpatientTargets({ ...outpatientTargets, patientsPerClinic: val })}
+                trustDefault={trustDefaults?.outpatient_targets?.patients_per_clinic}
+              />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  First:Follow-up Ratio
-                  <span className="text-gray-500 font-normal ml-2">(as decimal, e.g., 0.33 for 3:7)</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  max="1"
-                  value={outpatientTargets.firstFollowRatio}
-                  onChange={(e) => setOutpatientTargets({
-                    ...outpatientTargets,
-                    firstFollowRatio: e.target.value
-                  })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter ratio as decimal (0-1)"
-                />
-                {outpatientTargets.firstFollowRatio && (
-                  <p className="text-xs text-gray-500 mt-1">
-                    Preview: {Math.round(parseFloat(outpatientTargets.firstFollowRatio) * 10)}:
-                    {10 - Math.round(parseFloat(outpatientTargets.firstFollowRatio) * 10)}
-                  </p>
-                )}
-              </div>
+              <TargetInput
+                label="First:Follow-up Ratio"
+                helpText="(as decimal, e.g., 0.33 for 3:7)"
+                value={outpatientTargets.firstFollowRatio}
+                onChange={(val) => setOutpatientTargets({ ...outpatientTargets, firstFollowRatio: val })}
+                trustDefault={trustDefaults?.outpatient_targets?.first_follow_ratio}
+                step="0.01"
+                min="0"
+                max="1"
+              />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  DNA Rate Target
-                  <span className="text-gray-500 font-normal ml-2">(percentage, e.g., 5.0 for 5%)</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="100"
-                  value={outpatientTargets.dnaRate}
-                  onChange={(e) => setOutpatientTargets({
-                    ...outpatientTargets,
-                    dnaRate: e.target.value
-                  })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter target percentage"
-                />
-              </div>
+              <TargetInput
+                label="DNA Rate Target"
+                helpText="(percentage, e.g., 5.0 for 5%)"
+                value={outpatientTargets.dnaRate}
+                onChange={(val) => setOutpatientTargets({ ...outpatientTargets, dnaRate: val })}
+                trustDefault={trustDefaults?.outpatient_targets?.dna_rate}
+                min="0"
+                max="100"
+              />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  HIC Rate Target
-                  <span className="text-gray-500 font-normal ml-2">(percentage, e.g., 10.0 for 10%)</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="100"
-                  value={outpatientTargets.hicRate}
-                  onChange={(e) => setOutpatientTargets({
-                    ...outpatientTargets,
-                    hicRate: e.target.value
-                  })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter target percentage"
-                />
-              </div>
+              <TargetInput
+                label="HIC Rate Target"
+                helpText="(percentage, e.g., 10.0 for 10%)"
+                value={outpatientTargets.hicRate}
+                onChange={(val) => setOutpatientTargets({ ...outpatientTargets, hicRate: val })}
+                trustDefault={trustDefaults?.outpatient_targets?.hic_rate}
+                min="0"
+                max="100"
+              />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  PIC Rate Target
-                  <span className="text-gray-500 font-normal ml-2">(percentage, e.g., 15.0 for 15%)</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="100"
-                  value={outpatientTargets.picRate}
-                  onChange={(e) => setOutpatientTargets({
-                    ...outpatientTargets,
-                    picRate: e.target.value
-                  })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter target percentage"
-                />
-              </div>
+              <TargetInput
+                label="PIC Rate Target"
+                helpText="(percentage, e.g., 15.0 for 15%)"
+                value={outpatientTargets.picRate}
+                onChange={(val) => setOutpatientTargets({ ...outpatientTargets, picRate: val })}
+                trustDefault={trustDefaults?.outpatient_targets?.pic_rate}
+                min="0"
+                max="100"
+              />
             </div>
           </div>
 
@@ -192,103 +147,53 @@ const EditTargetsModal = ({ specialty, onClose, onSave, isLoading }) => {
           <div className="mb-6">
             <h4 className="text-lg font-semibold text-gray-900 mb-4">Theatre Targets</h4>
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Patients Per Session
-                  <span className="text-gray-500 font-normal ml-2">(e.g., 3.8)</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  value={theatreTargets.patientsPerSession}
-                  onChange={(e) => setTheatreTargets({
-                    ...theatreTargets,
-                    patientsPerSession: e.target.value
-                  })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter target value"
-                />
-              </div>
+              <TargetInput
+                label="Patients Per Session"
+                helpText="(e.g., 3.8)"
+                value={theatreTargets.patientsPerSession}
+                onChange={(val) => setTheatreTargets({ ...theatreTargets, patientsPerSession: val })}
+                trustDefault={trustDefaults?.theatre_targets?.patients_per_session}
+              />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Touchtime Utilization
-                  <span className="text-gray-500 font-normal ml-2">(percentage, e.g., 85)</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="100"
-                  value={theatreTargets.touchtimeUtil}
-                  onChange={(e) => setTheatreTargets({
-                    ...theatreTargets,
-                    touchtimeUtil: e.target.value
-                  })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter percentage"
-                />
-              </div>
+              <TargetInput
+                label="Touchtime Utilization"
+                helpText="(percentage, e.g., 85)"
+                value={theatreTargets.touchtimeUtil}
+                onChange={(val) => setTheatreTargets({ ...theatreTargets, touchtimeUtil: val })}
+                trustDefault={trustDefaults?.theatre_targets?.touchtime_util}
+                min="0"
+                max="100"
+              />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Cancellation Rate Target
-                  <span className="text-gray-500 font-normal ml-2">(percentage, e.g., 3.0 for 3%)</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="100"
-                  value={theatreTargets.cancellationRate}
-                  onChange={(e) => setTheatreTargets({
-                    ...theatreTargets,
-                    cancellationRate: e.target.value
-                  })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter target percentage"
-                />
-              </div>
+              <TargetInput
+                label="Cancellation Rate Target"
+                helpText="(percentage, e.g., 3.0 for 3%)"
+                value={theatreTargets.cancellationRate}
+                onChange={(val) => setTheatreTargets({ ...theatreTargets, cancellationRate: val })}
+                trustDefault={trustDefaults?.theatre_targets?.cancellation_rate}
+                min="0"
+                max="100"
+              />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Late Start Target
-                  <span className="text-gray-500 font-normal ml-2">(percentage, e.g., 5.0 for 5%)</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="100"
-                  value={theatreTargets.lateStart}
-                  onChange={(e) => setTheatreTargets({
-                    ...theatreTargets,
-                    lateStart: e.target.value
-                  })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter target percentage"
-                />
-              </div>
+              <TargetInput
+                label="Late Start Rate Target"
+                helpText="(percentage, e.g., 5.0 for 5%)"
+                value={theatreTargets.lateStart}
+                onChange={(val) => setTheatreTargets({ ...theatreTargets, lateStart: val })}
+                trustDefault={trustDefaults?.theatre_targets?.late_start}
+                min="0"
+                max="100"
+              />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Early Finish Target
-                  <span className="text-gray-500 font-normal ml-2">(percentage, e.g., 8.0 for 8%)</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="100"
-                  value={theatreTargets.earlyFinish}
-                  onChange={(e) => setTheatreTargets({
-                    ...theatreTargets,
-                    earlyFinish: e.target.value
-                  })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter target percentage"
-                />
-              </div>
+              <TargetInput
+                label="Early Finish Rate Target"
+                helpText="(percentage, e.g., 8.0 for 8%)"
+                value={theatreTargets.earlyFinish}
+                onChange={(val) => setTheatreTargets({ ...theatreTargets, earlyFinish: val })}
+                trustDefault={trustDefaults?.theatre_targets?.early_finish}
+                min="0"
+                max="100"
+              />
             </div>
           </div>
 

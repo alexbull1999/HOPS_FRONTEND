@@ -5,9 +5,12 @@ import {
   deleteMembership,
   getAllowedEmails, 
   addAllowedEmail, 
-  deleteAllowedEmail 
+  deleteAllowedEmail,
+  getSpecialtyTargets,
+  updateSpecialtyTargets
 } from '../services/admin';
 import { logger } from '../utils/logger';
+import { useAuth } from '../context/AuthContext';
 
 /**
  * Hook to fetch all memberships for the current trust
@@ -117,6 +120,46 @@ export function useDeleteAllowedEmail() {
     },
     onError: (error) => {
       logger.errorProd('Failed to cancel invite', error);
+    }
+  });
+}
+
+/**
+ * Hook to fetch specialty targets for the current trust
+ * @returns {Object} Query result with targets data
+ */
+export function useSpecialtyTargets() {
+  const { selectedTrustId } = useAuth();
+
+  return useQuery({
+    queryKey: ['specialtyTargets', selectedTrustId],
+    queryFn: () => getSpecialtyTargets(selectedTrustId),
+    enabled: !!selectedTrustId, // Only fetch if trust is selected
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    retry: 2,
+    onError: (error) => {
+      logger.errorProd('Error fetching specialty targets', error);
+    }
+  });
+}
+
+/**
+ * Hook to update specialty targets
+ * @returns {Object} Mutation object
+ */
+export function useUpdateSpecialtyTargets() {
+  const queryClient = useQueryClient();
+  const { selectedTrustId } = useAuth();
+
+  return useMutation({
+    mutationFn: ({ specialtyId, data }) => updateSpecialtyTargets(selectedTrustId, specialtyId, data),
+    onSuccess: () => {
+      logger.log('✓ Specialty targets updated successfully');
+      // Invalidate specialty targets to refetch
+      queryClient.invalidateQueries({ queryKey: ['specialtyTargets', selectedTrustId] });
+    },
+    onError: (error) => {
+      logger.errorProd('Failed to update specialty targets', error);
     }
   });
 }

@@ -2,8 +2,9 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shield, UserPlus, AlertCircle, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useMemberships, useAllowedEmails, useAddAllowedEmail, useUpdateMembership, useDeleteMembership, useDeleteAllowedEmail } from '../hooks/useAdminData';
+import { useMemberships, useAllowedEmails, useAddAllowedEmail, useUpdateMembership, useDeleteMembership, useDeleteAllowedEmail, useSpecialtyTargets, useUpdateSpecialtyTargets } from '../hooks/useAdminData';
 import { formatUserForDisplay, filterUsers, isUserAdmin } from '../utils/adminHelpers';
+import { formatSpecialtyForDisplay, convertToApiFormat } from '../utils/targetHelpers';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 import UserTable from '../components/admin/UserTable';
 import InviteTable from '../components/admin/InviteTable';
@@ -33,15 +34,19 @@ export default function AdminCenter() {
   // Fetch data
   const { data: memberships, isLoading: loadingMembers, isError: errorMembers, error: errorMembersMsg } = useMemberships();
   const { data: allowedEmails, isLoading: loadingInvites } = useAllowedEmails();
+  const { data: targetsData, isLoading: loadingTargets, isError: errorTargets } = useSpecialtyTargets();
 
   // Mutations
   const addMutation = useAddAllowedEmail();
   const updateMutation = useUpdateMembership();
   const deleteMutation = useDeleteMembership();
   const deleteInviteMutation = useDeleteAllowedEmail();
+  const updateTargetsMutation = useUpdateSpecialtyTargets();
 
   const isLoading = loadingMembers || loadingInvites;
   const isError = errorMembers;
+  const isLoadingTargets = loadingTargets;
+  const isErrorTargets = errorTargets;
 
   // Check if user is admin
   const isAdmin = isUserAdmin(user, selectedTrustId);
@@ -80,54 +85,14 @@ export default function AdminCenter() {
     return filterUsers(formattedInvites, searchQuery);
   }, [formattedInvites, searchQuery]);
 
-  // Mock specialty data (will be replaced with API call)
-  const mockSpecialties = useMemo(() => [
-    {
-      id: '1',
-      name: 'Orthopaedics',
-      consultantCount: 5,
-      outpatientTargets: {
-        patientsPerClinic: 9.5,
-        firstFollowRatio: 0.33,
-        dnaRate: 5.0,
-        hicRate: 10.0,
-        picRate: 15.0
-      },
-      theatreTargets: {
-        patientsPerSession: 3.8,
-        touchtimeUtil: 85,
-        cancellationRate: 3.0,
-        lateStart: 5.0,
-        earlyFinish: 8.0
-      }
-    },
-    {
-      id: '2',
-      name: 'Ophthalmology',
-      consultantCount: 32,
-      outpatientTargets: null,
-      theatreTargets: null
-    },
-    {
-      id: '3',
-      name: 'Cardiology',
-      consultantCount: 5,
-      outpatientTargets: {
-        patientsPerClinic: 9.5,
-        firstFollowRatio: 0.33,
-        dnaRate: 5.0,
-        hicRate: 10.0,
-        picRate: 15.0
-      },
-      theatreTargets: {
-        patientsPerSession: 3.8,
-        touchtimeUtil: 85,
-        cancellationRate: 3.0,
-        lateStart: 5.0,
-        earlyFinish: 8.0
-      }
-    }
-  ], []);
+  // Format specialty data with effective targets (merged with trust defaults)
+  const formattedSpecialties = useMemo(() => {
+    if (!targetsData || !targetsData.specialties) return [];
+    
+    return targetsData.specialties.map(specialty => 
+      formatSpecialtyForDisplay(specialty, targetsData.trust_default)
+    );
+  }, [targetsData]);
 
   // Redirect if not admin
   if (!isLoading && !isAdmin) {
@@ -210,11 +175,14 @@ export default function AdminCenter() {
 
   const handleSaveTargets = async (data) => {
     try {
-      // TODO: Replace with actual API call
-      console.log('Saving targets for specialty:', editingSpecialty.name, data);
+      // Convert form data to API format
+      const apiData = convertToApiFormat(data);
       
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Call API to update targets
+      await updateTargetsMutation.mutateAsync({
+        specialtyId: editingSpecialty.id,
+        data: apiData
+      });
       
       setEditingSpecialty(null);
       setSuccessMessage(`Successfully updated targets for ${editingSpecialty.name}`);
@@ -285,9 +253,10 @@ export default function AdminCenter() {
       {editingSpecialty && (
         <EditTargetsModal
           specialty={editingSpecialty}
+          trustDefaults={targetsData?.trust_default}
           onClose={() => setEditingSpecialty(null)}
           onSave={handleSaveTargets}
-          isLoading={false}
+          isLoading={updateTargetsMutation.isPending}
         />
       )}
 
@@ -494,10 +463,19 @@ export default function AdminCenter() {
                   These targets will be used to evaluate performance on the dashboard.
                 </p>
               </div>
+              
+              {isErrorTargets && (
+                <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+                  <p className="text-sm text-red-800">
+                    Failed to load specialty targets. Please try refreshing the page.
+                  </p>
+                </div>
+              )}
+              
               <SpecialtyTargetsTable
-                specialties={mockSpecialties}
+                specialties={formattedSpecialties}
                 onEdit={setEditingSpecialty}
-                isLoading={false}
+                isLoading={isLoadingTargets}
               />
             </div>
           </>
