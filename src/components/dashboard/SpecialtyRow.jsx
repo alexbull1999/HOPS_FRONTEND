@@ -106,6 +106,19 @@ const SpecialtyRow = ({ specialty, onClick, activeTab }) => {
       );
     }
     
+    // Rate metrics (DNA, HIC, PIC, Cancellations, Late Starts, Early Finish): Show as percentage with target
+    if (key.includes('Rate') || key.includes('rate') || key === 'lateStarts' || key === 'earlyFinish' || key.includes('cancellation')) {
+      const target = metric.target || metric.benchmark || metric.planned;
+      return (
+        <div className="flex flex-col items-center">
+          <div className="text-2xl font-bold">{metric.actual?.toFixed(1) || '0.0'}%</div>
+          <div className="text-xs text-gray-500 mt-0.5">
+            {target ? `Target: ${target.toFixed(1)}%` : 'No target set'}
+          </div>
+        </div>
+      );
+    }
+    
     // Default: just show actual
     return metric.actual?.toFixed(1) || '0.0';
   };

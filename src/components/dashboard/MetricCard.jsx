@@ -42,7 +42,9 @@ const MetricCard = ({
       metricType.toLowerCase().includes('rate') ||
       metricType.toLowerCase().includes('ratio') ||
       metricType.toLowerCase().includes('util') ||
-      metricType.toLowerCase().includes('cancellation')
+      metricType.toLowerCase().includes('cancellation') ||
+      metricType === 'lateStarts' ||
+      metricType === 'earlyFinish'
     );
     
     return isPercentage ? `${value.toFixed(1)}%` : value.toFixed(1);
@@ -64,7 +66,9 @@ const MetricCard = ({
       metricType.toLowerCase().includes('rate') ||
       metricType.toLowerCase().includes('ratio') ||
       metricType.toLowerCase().includes('util') ||
-      metricType.toLowerCase().includes('cancellation')
+      metricType.toLowerCase().includes('cancellation') ||
+      metricType === 'lateStarts' ||
+      metricType === 'earlyFinish'
     );
     
     return isPercentage ? `${value.toFixed(1)}%` : value.toFixed(1);

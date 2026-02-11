@@ -75,8 +75,8 @@ export const THEATRE_METRIC_LABELS = {
   [THEATRE_METRICS.PATIENTS_PER_SESSION]: 'Patients Per Session',
   [THEATRE_METRICS.TOUCHTIME_UTIL]: 'Touchtime Utilization',
   [THEATRE_METRICS.CANCELLATIONS]: 'Cancellation Rate',
-  [THEATRE_METRICS.LATE_STARTS]: 'Late Start (mins avg)',
-  [THEATRE_METRICS.EARLY_FINISH]: 'Early Finish (mins avg)'
+  [THEATRE_METRICS.LATE_STARTS]: 'Late Start Rate',
+  [THEATRE_METRICS.EARLY_FINISH]: 'Early Finish Rate'
 };
 
 // Get metric label based on tab
@@ -288,7 +288,7 @@ export const TOOLTIPS = {
   PIC_RATE: 'Patient Initiated Cancellation rate - percentage of clinics cancelled by patients',
   FIRST_FOLLOW_RATIO: 'Ratio of first appointments to follow-up appointments',
   TOUCHTIME_UTIL: 'Percentage of available theatre time spent on patient care',
-  LATE_STARTS: 'Average number of minutes theatre sessions started late',
-  EARLY_FINISH: 'Average number of minutes theatre sessions finished early'
+  LATE_STARTS: 'Percentage of theatre sessions that started late',
+  EARLY_FINISH: 'Percentage of theatre sessions that finished early'
 };
 

@@ -47,7 +47,11 @@ const ConsultantRow = ({ consultant, onClick, activeTab }) => {
             displayValue = metric.actual?.toLocaleString() || '-';
           } else if (key.includes('Done') || key.includes('Sessions')) {
             displayValue = `${metric.actual}/${metric.planned}`;
+          } else if (key.includes('Rate') || key.includes('rate') || key === 'lateStarts' || key === 'earlyFinish' || key.includes('cancellation') || key.includes('Util')) {
+            // Display rates, percentages, and utilization with % sign
+            displayValue = `${metric.actual?.toFixed(1) || '0.0'}%`;
           } else {
+            // Default for other metrics (like firstFollowRatio shown as decimal)
             displayValue = metric.actual?.toFixed(1) || '-';
           }
           
