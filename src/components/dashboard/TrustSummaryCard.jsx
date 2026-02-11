@@ -74,6 +74,12 @@ const calculateTotalPatients = (specialties, activeTab) => {
     const metrics = specialty.metrics;
     if (!metrics) return total;
     
+    // Use backend patientsSeen if available, otherwise calculate from components
+    if (metrics.patientsSeen?.actual !== undefined) {
+      return total + (metrics.patientsSeen.actual || 0);
+    }
+    
+    // Fallback to calculation if patientsSeen not provided by backend
     if (activeTab === 'outpatients') {
       const clinicsDone = metrics.clinicsDone?.actual || 0;
       const patientsPerClinic = metrics.patientsPerClinic?.actual || 0;

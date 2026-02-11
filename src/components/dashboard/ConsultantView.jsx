@@ -85,7 +85,8 @@ const ConsultantView = ({
     );
   }
 
-  const metricKeys = data.metrics ? Object.keys(data.metrics) : [];
+  // Filter out patientsSeen from metric cards (only show in specialty/consultant rows)
+  const metricKeys = data.metrics ? Object.keys(data.metrics).filter(key => key !== 'patientsSeen') : [];
 
   // Generate insights based on metrics
   const generateInsights = () => {

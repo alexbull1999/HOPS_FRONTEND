@@ -37,6 +37,7 @@ export const VIEW_LEVELS = {
 
 // Metric keys for Outpatients
 export const OUTPATIENT_METRICS = {
+  PATIENTS_SEEN: 'patientsSeen',
   CLINICS_DONE: 'clinicsDone',
   PATIENTS_PER_CLINIC: 'patientsPerClinic',
   FIRST_FOLLOW_RATIO: 'firstFollowRatio',
@@ -47,6 +48,7 @@ export const OUTPATIENT_METRICS = {
 
 // Metric keys for Theatres
 export const THEATRE_METRICS = {
+  PATIENTS_SEEN: 'patientsSeen',
   SESSIONS_DONE: 'sessionsDone',
   PATIENTS_PER_SESSION: 'patientsPerSession',
   TOUCHTIME_UTIL: 'touchtimeUtil',
@@ -57,6 +59,7 @@ export const THEATRE_METRICS = {
 
 // Metric labels for Outpatients
 export const OUTPATIENT_METRIC_LABELS = {
+  [OUTPATIENT_METRICS.PATIENTS_SEEN]: 'Patients Seen',
   [OUTPATIENT_METRICS.CLINICS_DONE]: 'Clinics Done',
   [OUTPATIENT_METRICS.PATIENTS_PER_CLINIC]: 'Patients Per Clinic',
   [OUTPATIENT_METRICS.FIRST_FOLLOW_RATIO]: 'First:Follow-up Ratio',
@@ -67,6 +70,7 @@ export const OUTPATIENT_METRIC_LABELS = {
 
 // Metric labels for Theatres
 export const THEATRE_METRIC_LABELS = {
+  [THEATRE_METRICS.PATIENTS_SEEN]: 'Patients Seen',
   [THEATRE_METRICS.SESSIONS_DONE]: 'Sessions Done',
   [THEATRE_METRICS.PATIENTS_PER_SESSION]: 'Patients Per Session',
   [THEATRE_METRICS.TOUCHTIME_UTIL]: 'Touchtime Utilization',
@@ -107,8 +111,10 @@ export const LOWER_IS_BETTER_METRICS = [
 
 // Metrics where being close to target is best (not higher or lower)
 export const TARGET_IS_BEST_METRICS = [
+  OUTPATIENT_METRICS.PATIENTS_SEEN,
   OUTPATIENT_METRICS.FIRST_FOLLOW_RATIO,
   OUTPATIENT_METRICS.CLINICS_DONE,
+  THEATRE_METRICS.PATIENTS_SEEN,
   THEATRE_METRICS.SESSIONS_DONE
 ];
 

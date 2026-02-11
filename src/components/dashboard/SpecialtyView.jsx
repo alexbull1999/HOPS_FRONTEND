@@ -111,7 +111,8 @@ const SpecialtyView = ({
     );
   }
 
-  const metricKeys = data.metrics ? Object.keys(data.metrics) : [];
+  // Filter out patientsSeen from metric cards (only show in specialty rows at trust level)
+  const metricKeys = data.metrics ? Object.keys(data.metrics).filter(key => key !== 'patientsSeen') : [];
   const consultants = data.consultants || [];
 
   // Generate insights based on specialty metrics

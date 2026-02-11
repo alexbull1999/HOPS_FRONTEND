@@ -32,6 +32,11 @@ const MetricCard = ({
   const formatValue = (value) => {
     if (value === null || value === undefined) return '-';
     
+    // Patients Seen should be shown as whole number with comma formatting
+    if (metricType === 'patientsSeen') {
+      return Math.round(value).toLocaleString();
+    }
+    
     // Check if this is a percentage/rate metric
     const isPercentage = metricType && (
       metricType.toLowerCase().includes('rate') ||
@@ -48,6 +53,11 @@ const MetricCard = ({
    */
   const formatTarget = (value) => {
     if (value === null || value === undefined) return '-';
+    
+    // Patients Seen target should be shown as whole number with comma formatting
+    if (metricType === 'patientsSeen') {
+      return Math.round(value).toLocaleString();
+    }
     
     // Check if this is a percentage/rate metric
     const isPercentage = metricType && (
