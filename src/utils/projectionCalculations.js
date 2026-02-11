@@ -104,9 +104,6 @@ export const calculateOutpatientsProjections = (specialty, growthRates, timeHori
       demand.followUp.nonConsultant;
 
     // Calculate additional demand (new patients compared to baseline)
-    const baselineDemand = specialty.demand.total;
-    const additionalDemandTotal = demand.total - baselineDemand;
-    
     const consultantDemand = demand.first.consultant + demand.followUp.consultant;
     const nonConsultantDemand = demand.first.nonConsultant + demand.followUp.nonConsultant;
     

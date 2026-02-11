@@ -4,7 +4,7 @@ import { useProjections, useBaselineData } from '../../hooks/useForecastData';
 import { useTrustData } from '../../hooks/useDashboardData';
 import LoadingSpinner from '../common/LoadingSpinner';
 import ErrorMessage from '../common/ErrorMessage';
-import { generateTimelineData, calculateProjections, calculateCurrentUtilization, calculateOutpatientsProjections, calculateTheatresProjections } from '../../utils/projectionCalculations';
+import { generateTimelineData, calculateCurrentUtilization, calculateOutpatientsProjections, calculateTheatresProjections } from '../../utils/projectionCalculations';
 import { DATE_RANGES } from '../../utils/constants';
 import PropTypes from 'prop-types';
 
