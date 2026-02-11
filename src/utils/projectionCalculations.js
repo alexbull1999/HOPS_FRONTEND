@@ -6,6 +6,8 @@
  * rather than clinic-based calculations.
  */
 
+import { getEffectiveTarget } from './metricHelpers';
+
 /**
  * Calculate current utilization rate from dashboard metrics
  * @param {Object} dashboardMetrics - Dashboard API metrics for the specialty
@@ -22,8 +24,8 @@ export const calculateCurrentUtilization = (dashboardMetrics, serviceType) => {
 
   if (!metric) return 100;
 
-  // Get target (use whichever is not null)
-  const target = metric.target ?? metric.benchmark;
+  // Get effective target (consolidates target/benchmark/planned)
+  const target = getEffectiveTarget(metric);
   const actual = metric.actual;
 
   // If no target or no actual data, assume 100% utilization

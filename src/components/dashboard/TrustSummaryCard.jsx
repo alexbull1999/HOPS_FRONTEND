@@ -1,4 +1,5 @@
 import { Users, TrendingDown, TrendingUp, AlertCircle } from 'lucide-react';
+import { getEffectiveTarget } from '../../utils/metricHelpers';
 
 /**
  * Calculate percentage of specialties that are off target for a given metric
@@ -14,14 +15,10 @@ const calculateOffTargetPercentage = (specialties, metricKey) => {
   
   const specialtiesWithTarget = specialties.filter(s => {
     const metric = s.metrics?.[metricKey];
-    // Check for both 'target' and 'benchmark' as the API uses different names
-    const targetValue = metric?.target ?? metric?.benchmark ?? metric?.planned;
+    const targetValue = getEffectiveTarget(metric);
     const hasTarget = targetValue !== null && targetValue !== undefined;
     console.log(`${s.name} - ${metricKey}:`, {
       actual: metric?.actual,
-      target: metric?.target,
-      benchmark: metric?.benchmark,
-      planned: metric?.planned,
       targetValue,
       hasTarget
     });
@@ -35,8 +32,7 @@ const calculateOffTargetPercentage = (specialties, metricKey) => {
   const offTarget = specialtiesWithTarget.filter(s => {
     const metric = s.metrics[metricKey];
     const actual = metric.actual || 0;
-    // Check for both 'target' and 'benchmark' and 'planned'
-    const target = metric.target ?? metric.benchmark ?? metric.planned;
+    const target = getEffectiveTarget(metric);
     
     if (!target) return false;
     

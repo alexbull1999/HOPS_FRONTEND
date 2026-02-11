@@ -1,5 +1,6 @@
 import { ChevronRight, Activity, Eye, PersonStanding } from 'lucide-react';
 import { getMetricLabel, getMetricColorClasses } from '../../utils/constants';
+import { getEffectiveTarget } from '../../utils/metricHelpers';
 
 /**
  * Get the appropriate icon for a specialty
@@ -44,9 +45,10 @@ const SpecialtyRow = ({ specialty, onClick, activeTab }) => {
    * Format metric display with actual vs target
    */
   const formatMetricDisplay = (key, metric) => {
+    const target = getEffectiveTarget(metric);
+    
     // Patients Seen: Show as actual with target
     if (key === 'patientsSeen') {
-      const target = metric.target || metric.benchmark || metric.planned;
       return (
         <div className="flex flex-col items-center">
           <div className="text-2xl font-bold">{metric.actual?.toLocaleString() || '0'}</div>
@@ -57,14 +59,13 @@ const SpecialtyRow = ({ specialty, onClick, activeTab }) => {
       );
     }
     
-    // Clinics/Sessions Done: Show as actual/planned
+    // Clinics/Sessions Done: Show as actual/target
     if (key.includes('Done') || key.includes('Sessions')) {
-      return `${metric.actual}/${metric.planned}`;
+      return `${metric.actual}/${target || '-'}`;
     }
     
-    // Patients Per: Show as actual vs benchmark/target
+    // Patients Per: Show as actual vs target
     if (key.includes('Per')) {
-      const target = metric.benchmark || metric.target || metric.planned;
       return (
         <div className="flex flex-col items-center">
           <div className="text-2xl font-bold">{metric.actual?.toFixed(1) || '0.0'}</div>
@@ -77,7 +78,6 @@ const SpecialtyRow = ({ specialty, onClick, activeTab }) => {
     
     // First:Follow-up Ratio: Show as ratio with target
     if (key.includes('Ratio')) {
-      const target = metric.target || metric.benchmark;
       const actual = metric.actual || 0;
       // Convert decimal to simplified ratio (e.g., 0.3 = 3:7)
       const firstPct = Math.round(actual * 10);
@@ -95,7 +95,6 @@ const SpecialtyRow = ({ specialty, onClick, activeTab }) => {
     
     // Utilization / Percentage metrics: Show with target
     if (key.includes('Util') || key.includes('touchtime')) {
-      const target = metric.benchmark || metric.target || metric.planned;
       return (
         <div className="flex flex-col items-center">
           <div className="text-2xl font-bold">{metric.actual?.toFixed(1) || '0.0'}</div>
@@ -108,7 +107,6 @@ const SpecialtyRow = ({ specialty, onClick, activeTab }) => {
     
     // Rate metrics (DNA, HIC, PIC, Cancellations, Late Starts, Early Finish): Show as percentage with target
     if (key.includes('Rate') || key.includes('rate') || key === 'lateStarts' || key === 'earlyFinish' || key.includes('cancellation')) {
-      const target = metric.target || metric.benchmark || metric.planned;
       return (
         <div className="flex flex-col items-center">
           <div className="text-2xl font-bold">{metric.actual?.toFixed(1) || '0.0'}%</div>

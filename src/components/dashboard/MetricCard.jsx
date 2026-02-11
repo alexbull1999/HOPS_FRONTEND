@@ -9,7 +9,7 @@ import { getMetricColorClasses } from '../../utils/constants';
  * @param {Object} props
  * @param {string} props.label - Metric label/name
  * @param {number} props.actual - Actual value
- * @param {number} props.target - Target/benchmark/planned value
+ * @param {number} props.target - Target value (consolidated from backend's target/benchmark/planned)
  * @param {number} props.variance - Variance percentage
  * @param {string} props.metricType - Metric type for color coding
  * @param {string} props.size - 'small' or 'normal' (default: 'normal')

@@ -1,5 +1,6 @@
 import { ChevronRight, Users } from 'lucide-react';
 import { getMetricLabel, getMetricColorClasses } from '../../utils/constants';
+import { getEffectiveTarget } from '../../utils/metricHelpers';
 
 /**
  * ConsultantRow component - displays consultant summary with metrics
@@ -46,7 +47,8 @@ const ConsultantRow = ({ consultant, onClick, activeTab }) => {
           if (key === 'patientsSeen') {
             displayValue = metric.actual?.toLocaleString() || '-';
           } else if (key.includes('Done') || key.includes('Sessions')) {
-            displayValue = `${metric.actual}/${metric.planned}`;
+            const target = getEffectiveTarget(metric);
+            displayValue = `${metric.actual}/${target || '-'}`;
           } else if (key.includes('Rate') || key.includes('rate') || key === 'lateStarts' || key === 'earlyFinish' || key.includes('cancellation') || key.includes('Util')) {
             // Display rates, percentages, and utilization with % sign
             displayValue = `${metric.actual?.toFixed(1) || '0.0'}%`;

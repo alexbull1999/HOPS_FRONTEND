@@ -2,6 +2,7 @@ import { X, TrendingUp, TrendingDown } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { formatVariance } from '../../utils/formatters';
 import { getMetricColorClasses, CHART_COLORS } from '../../utils/constants';
+import { getEffectiveTarget } from '../../utils/metricHelpers';
 import LoadingSpinner from '../common/LoadingSpinner';
 
 /**
@@ -10,7 +11,7 @@ import LoadingSpinner from '../common/LoadingSpinner';
  * 
  * @param {Object} props
  * @param {Object} props.metric - Metric object with label, actual, target, variance, type
- * @param {Object} props.trendData - Array of trend data points {month, actual, target, benchmark}
+ * @param {Object} props.trendData - Array of trend data points {month, actual, target/benchmark/planned}
  * @param {Function} props.onClose - Close handler
  * @param {string} props.entityName - Name of entity (consultant/specialty/trust)
  * @param {boolean} props.isLoading - Loading state
@@ -103,7 +104,7 @@ const MetricTrendModal = ({
                   </div>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-4">
-                  <div className="text-sm text-gray-600 mb-1">Target/Benchmark</div>
+                  <div className="text-sm text-gray-600 mb-1">Target</div>
                   <div className="text-2xl font-bold text-gray-900">
                     {metric.target?.toFixed(1) || '-'}
                   </div>
@@ -118,62 +119,51 @@ const MetricTrendModal = ({
               </div>
 
               {/* Trend Chart */}
-              {trendData && trendData.length > 0 && (
-                <div className="mb-4">
-                  <h4 className="text-sm font-semibold text-gray-700 mb-3">
-                    {trendData.length}-Month Trend
-                  </h4>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <LineChart data={trendData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="month" />
-                      <YAxis />
-                      <Tooltip />
-                      <Legend />
-                      <Line 
-                        type="monotone" 
-                        dataKey="actual" 
-                        stroke={CHART_COLORS.ACTUAL} 
-                        strokeWidth={2} 
-                        name="Actual" 
-                      />
-                      {/* Show 'planned' if available (for Clinics Done, Sessions Done) */}
-                      {trendData?.[0]?.planned !== undefined && (
+              {trendData && trendData.length > 0 && (() => {
+                // Transform trend data to consolidate target/benchmark/planned into single 'target' field
+                const transformedData = trendData.map(dataPoint => ({
+                  ...dataPoint,
+                  target: getEffectiveTarget(dataPoint)
+                }));
+                
+                // Check if any data points have a target value
+                const hasTargetData = transformedData.some(d => d.target !== null && d.target !== undefined);
+                
+                return (
+                  <div className="mb-4">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                      {transformedData.length}-Month Trend
+                    </h4>
+                    <ResponsiveContainer width="100%" height={300}>
+                      <LineChart data={transformedData}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="month" />
+                        <YAxis />
+                        <Tooltip />
+                        <Legend />
                         <Line 
                           type="monotone" 
-                          dataKey="planned" 
-                          stroke={CHART_COLORS.TARGET} 
+                          dataKey="actual" 
+                          stroke={CHART_COLORS.ACTUAL} 
                           strokeWidth={2} 
-                          strokeDasharray="5 5" 
-                          name="Planned" 
+                          name="Actual" 
                         />
-                      )}
-                      {/* Show 'target' if available (for other metrics) */}
-                      {trendData?.[0]?.target !== undefined && (
-                        <Line 
-                          type="monotone" 
-                          dataKey="target" 
-                          stroke={CHART_COLORS.TARGET} 
-                          strokeWidth={2} 
-                          strokeDasharray="5 5" 
-                          name="Target" 
-                        />
-                      )}
-                      {/* Show 'benchmark' if available */}
-                      {trendData?.[0]?.benchmark !== undefined && (
-                        <Line 
-                          type="monotone" 
-                          dataKey="benchmark" 
-                          stroke={CHART_COLORS.BENCHMARK} 
-                          strokeWidth={2} 
-                          strokeDasharray="5 5" 
-                          name="Benchmark" 
-                        />
-                      )}
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
+                        {/* Show consolidated 'target' line if available */}
+                        {hasTargetData && (
+                          <Line 
+                            type="monotone" 
+                            dataKey="target" 
+                            stroke={CHART_COLORS.TARGET} 
+                            strokeWidth={2} 
+                            strokeDasharray="5 5" 
+                            name="Target" 
+                          />
+                        )}
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                );
+              })()}
 
               {/* Trend Analysis */}
               <div className={`${colorClasses.bg} border ${colorClasses.border} rounded-lg p-4`}>

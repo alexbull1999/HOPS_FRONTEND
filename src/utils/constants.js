@@ -198,7 +198,6 @@ export const getMetricColorClasses = (variance, metricType) => {
 export const CHART_COLORS = {
   ACTUAL: '#3b82f6',      // blue-500
   TARGET: '#10b981',      // emerald-500
-  BENCHMARK: '#f59e0b',   // amber-500
   BACKGROUND: '#f9fafb'   // gray-50
 };
 

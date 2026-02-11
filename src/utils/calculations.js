@@ -2,6 +2,8 @@
  * Utility functions for calculating metrics in the dashboard
  */
 
+import { getEffectiveTarget } from './metricHelpers';
+
 /**
  * Calculate percentage utilization
  * @param {number} actual - Actual value
@@ -106,11 +108,11 @@ export const calculateAverageEarlyFinish = (totalEarlyMinutes, totalSessions) =>
  * Aggregate metrics across multiple entities (e.g., consultants in a specialty)
  * @param {Array} entities - Array of entities with metrics
  * @param {string} metricKey - The metric to aggregate
- * @returns {Object} Aggregated metric with actual, planned/benchmark/target, and variance
+ * @returns {Object} Aggregated metric with actual, target, and variance
  */
 export const aggregateMetric = (entities, metricKey) => {
   if (!entities || entities.length === 0) {
-    return { actual: 0, planned: 0, benchmark: 0, target: 0, variance: 0 };
+    return { actual: 0, target: 0, variance: 0 };
   }
 
   let totalActual = 0;
@@ -122,13 +124,10 @@ export const aggregateMetric = (entities, metricKey) => {
       const metric = entity.metrics[metricKey];
       totalActual += metric.actual || 0;
       
-      // Handle different target types
-      if (metric.planned) {
-        totalTarget += metric.planned;
-      } else if (metric.benchmark) {
-        totalTarget += metric.benchmark;
-      } else if (metric.target) {
-        totalTarget += metric.target;
+      // Get effective target (consolidates target/benchmark/planned)
+      const effectiveTarget = getEffectiveTarget(metric);
+      if (effectiveTarget) {
+        totalTarget += effectiveTarget;
       }
       
       count++;
@@ -152,8 +151,6 @@ export const aggregateMetric = (entities, metricKey) => {
 
   return {
     actual: totalActual,
-    planned: totalTarget,
-    benchmark: totalTarget,
     target: totalTarget,
     variance
   };
@@ -182,8 +179,7 @@ export const generateTrendData = (baseline, variance, periods = 6) => {
   return trendMonths.map((month, idx) => ({
     month,
     actual: baseline * (1 + (Math.random() - 0.5) * 0.1 + (variance / 100) * (idx / periods)),
-    target: baseline,
-    benchmark: baseline * 1.05
+    target: baseline
   }));
 };
 
