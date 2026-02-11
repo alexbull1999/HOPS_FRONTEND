@@ -1,7 +1,7 @@
 # Demand Forecasting - Calculation Methodology
 
-**Document Version:** 1.0  
-**Last Updated:** February 8, 2026  
+**Document Version:** 2.0  
+**Last Updated:** February 10, 2026  
 **Purpose:** Document the methodology, assumptions, and calculations used in the Demand Forecasting feature
 
 ---
@@ -10,15 +10,36 @@
 
 This document explains how Omnia calculates future staffing requirements for demand forecasting.
 
-### Key Findings
+### Key Changes in V2.0
 
-1. **Data Quality Issue Identified** - Individual consultant clinics don't sum to specialty totals (e.g., Orthopaedics: 99 individual sum of clinics run by consultants/non-consultants vs 51 is specialty total supposed to have run). This prevents using actual data.
+**The forecasting baseline API has been simplified:**
+- ✅ Now uses **patients per year** directly (from 12-month actuals)
+- ✅ No more clinic/session-based capacity calculations
+- ✅ Eliminates need for proportional estimation assumptions
+- ✅ More accurate and simpler to understand
 
-2. **Two Scenarios Calculated:**
-   - **Scenario A:** Maintain current productivity (realistic)
-   - **Scenario B:** Achieve 100% utilization (aspirational)
+### How It Works
 
-3. **Action Required:** Backend team needs to investigate why consultant-level data doesn't aggregate correctly. Once fixed, we can eliminate proportional estimates and significantly improve accuracy.
+1. **Current Capacity:** Based on actual 12-month performance (patients per consultant/year)
+2. **Current Utilization:** Calculated from actual vs. target patients per clinic/session
+3. **Adjustable Projections:** Users can adjust utilization assumptions from current → 100%
+4. **Staff Requirements:** Automatically calculated based on demand growth and selected utilization level
+
+### Example
+
+```
+Specialty: Orthopaedics
+Current State:
+- 5 consultants handling 1000 patients/year each (75% utilization)
+- Projected demand growth: +30% over 5 years
+
+At Current Utilization (75%):
+- Need +2 consultants
+
+At 100% Utilization:
+- Need +1 consultant
+- Savings: 1 consultant fewer if productivity improved
+```
 
 
 ---
@@ -54,189 +75,154 @@ The answer depends on:
 ## Data Sources
 
 ### From Dashboard API (Specialty Level)
+Used to calculate **current utilization**:
+
 ```json
 {
   "specialtyId": "ophthalmology",
   "name": "Ophthalmology",
-  "consultantCount": 5,
-  "nonConsultantCount": 3,
   "metrics": {
-    "clinicsDone": {
-      "actual": 210,      // Clinics actually conducted
-      "planned": 250      // Clinics that were planned/scheduled
-    },
     "patientsPerClinic": {
       "actual": 8.2,      // Average patients actually seen per clinic
-      "benchmark": 10.0   // Target patients per clinic (from specialty targets)
+      "target": null,     // Target from admin-set specialty targets
+      "benchmark": 10.0   // Default benchmark (one will be non-null)
     }
   }
 }
 ```
 
-**Key Point:** These metrics are **aggregated** across all consultants and non-consultants in the specialty.
+**Purpose:** Calculate utilization = `(actual / target or benchmark) × 100`
 
-### From Forecasting Baseline API
+### From Forecasting Baseline API (NEW SIMPLIFIED STRUCTURE)
+Used for **capacity calculations**:
+
+**Outpatients:**
 ```json
 {
   "specialtyId": "ophthalmology",
+  "demand": {
+    "first": { "consultant": 12000, "nonConsultant": 3000 },
+    "followUp": { "consultant": 55000, "nonConsultant": 12380 },
+    "total": 82380
+  },
   "staff": {
     "consultants": 5,
     "nonConsultants": 3
   },
   "productivity": {
-    "consultantClinicsPerYear": 45,      // Average annual clinics per consultant
-    "nonConsultantClinicsPerYear": 40,   // Average annual clinics per non-consultant
-    "consultantPatientsPerClinic": 9.5,  // Average patients per consultant clinic
-    "nonConsultantPatientsPerClinic": 7.2 // Average patients per non-consultant clinic
+    "consultantPatientsPerYear": 1234.5,        // Based on 12-month actuals
+    "nonConsultantPatientsPerYear": 567.0,      // Based on 12-month actuals
+    "consultantFirstFollowRatio": 0.19,
+    "nonConsultantFirstFollowRatio": 0.25
   }
 }
 ```
 
-**Key Point:** These are **averages** - individual consultants may have different clinic loads based on their job plans.
+**Theatres:**
+```json
+{
+  "specialtyId": "orthopaedics",
+  "demand": {
+    "totalOperations": 3500
+  },
+  "staff": {
+    "consultants": 4
+  },
+  "productivity": {
+    "consultantPatientsPerYear": 456.0  // Based on 12-month actuals
+  }
+}
+```
+
+**Key Changes:**
+- ✅ No more `clinicsPerYear` or `patientsPerClinic` in productivity
+- ✅ Direct `patientsPerYear` calculated from 12-month actual performance
+- ✅ Simpler and more accurate
 
 ---
 
-## Key Assumptions
+## Key Assumptions (Simplified in V2.0)
 
-Total Clinic Capacity = (Consultants × ConsultantClinicsPerYear) + (NonConsultants × NonConsultantClinicsPerYear)
+### Assumption 1: Capacity Based on 12-Month Actuals
+**Assumption:** Staff productivity (patients per year) remains consistent unless utilization is adjusted.
+
+**Rationale:** The baseline API now provides `patientsPerYear` based on actual 12-month performance, eliminating the need for clinic-based estimates.
+
+### Assumption 2: Utilization Adjustment
+**Assumption:** Productivity can be linearly scaled based on utilization improvements.
+
+**Rationale:** If current utilization is 75% (actual patients per clinic / target patients per clinic), achieving 100% utilization would increase each staff member's capacity by 33% (100/75).
+
+**Formula:**
+```
+Adjusted Capacity = Base Capacity × (Target Utilization / Current Utilization)
 ```
 
 **Example:**
 ```
-Total Capacity = (5 × 45) + (3 × 40) = 225 + 120 = 345 clinics/year
-Consultant Proportion = 225 / 345 = 65.2%
-Non-Consultant Proportion = 120 / 345 = 34.8%
+Base Capacity: 1000 patients/year at 75% utilization
+At 100% utilization: 1000 × (100/75) = 1333 patients/year
 ```
 
-**IMPORTANT NOTE:**
-
-The Dashboard API's Specialty-level endpoint (`GET /api/dashboard/specialty/{specialtyId}`) includes a `consultants` array with individual consultant data, plus a row for non-consultant clinics. In theory, we could aggregate these to get:
-
-```
-Consultant Clinics (Actual) = SUM(clinicsDone.actual for all consultant rows)
-Consultant Clinics (Planned) = SUM(clinicsDone.planned for all consultant rows)
-
-Non-Consultant Clinics (Actual) = Non-consultant row clinicsDone.actual
-Non-Consultant Clinics (Planned) = Non-consultant row clinicsDone.planned
-```
-
-**Current Issue:** As observed in Orthopaedics (50 clinics done, 51 planned at specialty level), when summing the individual consultant rows plus the non-consultant row, the totals **do not currently match** the specialty-level aggregate.
-
-**Action Required:** Backend team to investigate and fix data consistency issue:
-- Verify that SUM(consultant clinics) + non-consultant clinics = specialty total clinics
-- Ensure planned and actual clinic counts are correctly aggregated
-- Once fixed, Assumption 1 can be eliminated entirely in favor of actual data
-
-
-### Assumption 2: Future Growth Distribution
+### Assumption 3: Future Growth Distribution
 **Assumption:** Future demand growth is distributed across consultant and non-consultant services in the same proportion as current demand.
 
 **Rationale:** If consultants currently handle 70% of demand, we assume they'll continue to handle 70% of future demand growth.
 
 ---
 
-## Calculation Methodology
+## Calculation Methodology (Simplified in V2.0)
 
-### Step 1: Calculate Current Specialty-Level Utilization
+### Step 1: Calculate Current Utilization
 
-#### 1.1 Split Aggregate Clinics by Staff Type
+From **Dashboard API** metrics:
 
-```
-Consultant Clinics (Actual) = Total Clinics Done × Consultant Proportion
-Consultant Clinics (Planned) = Total Clinics Planned × Consultant Proportion
+```javascript
+// Get target (whichever is not null)
+const target = metric.target ?? metric.benchmark;
+const actual = metric.actual;
 
-Non-Consultant Clinics (Actual) = Total Clinics Done × Non-Consultant Proportion
-Non-Consultant Clinics (Planned) = Total Clinics Planned × Non-Consultant Proportion
-```
-
-#### 1.2 Calculate Annual Capacity
-
-**Current Actual Capacity** (what staff are actually delivering):
-```
-Consultant Actual Capacity (annual) = 
-  Consultant Clinics (Actual) × Consultant Patients Per Clinic (Actual)
-
-Non-Consultant Actual Capacity (annual) = 
-  Non-Consultant Clinics (Actual) × Non-Consultant Patients Per Clinic (Actual)
-
-Total Actual Capacity = Consultant Actual Capacity + Non-Consultant Actual Capacity
+// Calculate utilization
+const currentUtilization = (actual / target) × 100;
 ```
 
-**Current Theoretical Capacity** (what staff could deliver at 100% utilization):
+**Outpatients Example:**
 ```
-Consultant Theoretical Capacity (annual) = 
-  Consultant Clinics (Planned) × Target Patients Per Clinic
-
-Non-Consultant Theoretical Capacity (annual) = 
-  Non-Consultant Clinics (Planned) × Target Patients Per Clinic
-
-Total Theoretical Capacity = Consultant Theoretical Capacity + Non-Consultant Theoretical Capacity
+Actual Patients Per Clinic: 7.5
+Target Patients Per Clinic: 10.0
+Current Utilization = (7.5 / 10.0) × 100 = 75%
 ```
 
-**Example:**
+**Theatres Example:**
 ```
-Given:
-- Consultant Clinics (Actual) = 137
-- Consultant Patients Per Clinic (Actual) = 9.5
-- Target Patients Per Clinic = 10.0
-
-Consultant Actual Capacity = 137 × 9.5 = 1,302 patients/year
-Consultant Theoretical Capacity = 163 × 10.0 = 1,630 patients/year
-
-Non-Consultant Actual Capacity = 73 × 7.2 = 526 patients/year
-Non-Consultant Theoretical Capacity = 87 × 10.0 = 870 patients/year
-
-Total Actual Capacity = 1,302 + 526 = 1,828 patients/year
-Total Theoretical Capacity = 1,630 + 870 = 2,500 patients/year
+Actual Patients Per Session: 3.2
+Target Patients Per Session: 4.0
+Current Utilization = (3.2 / 4.0) × 100 = 80%
 ```
-
-#### 1.3 Calculate Current Utilization Rate
-
-```
-Current Utilization = (Total Actual Capacity / Total Theoretical Capacity) × 100
-```
-
-**Example:**
-```
-Current Utilization = (1,828 / 2,500) × 100 = 73.1%
-```
-
-**Interpretation:**
-- **73.1%** means staff are operating at 73% of their theoretical maximum capacity
-- There's **26.9%** spare capacity if productivity improved to target levels
 
 ---
 
-### Step 2: Calculate Average Productivity Per Staff Member
+### Step 2: Calculate Current Capacity
 
-#### 2.1 Average Actual Productivity
-```
-Average Actual Productivity Per Consultant = 
-  Consultant Actual Capacity / Number of Consultants
+From **Forecasting Baseline API** (using 12-month actuals):
 
-Average Actual Productivity Per Non-Consultant = 
-  Non-Consultant Actual Capacity / Number of Non-Consultants
+**Outpatients:**
 ```
-
-**Example:**
-```
-Average Actual Productivity Per Consultant = 1,302 / 5 = 260 patients/year
-Average Actual Productivity Per Non-Consultant = 526 / 3 = 175 patients/year
+Consultant Capacity = staff.consultants × productivity.consultantPatientsPerYear
+Non-Consultant Capacity = staff.nonConsultants × productivity.nonConsultantPatientsPerYear
+Total Capacity = Consultant Capacity + Non-Consultant Capacity
 ```
 
-#### 2.2 Average Theoretical Productivity
+**Theatres:**
 ```
-Average Theoretical Productivity Per Consultant = 
-  Consultant Theoretical Capacity / Number of Consultants
-
-Average Theoretical Productivity Per Non-Consultant = 
-  Non-Consultant Theoretical Capacity / Number of Non-Consultants
+Consultant Capacity = staff.consultants × productivity.consultantPatientsPerYear
 ```
 
 **Example:**
 ```
-Average Theoretical Productivity Per Consultant = 1,630 / 5 = 326 patients/year
-Average Theoretical Productivity Per Non-Consultant = 870 / 3 = 290 patients/year
+5 consultants × 1000 patients/year = 5000 patients/year capacity
+3 non-consultants × 600 patients/year = 1800 patients/year capacity
+Total = 6800 patients/year
 ```
 
 ---
@@ -259,59 +245,51 @@ Additional Demand = 2,333 - 1,828 = 505 patients/year
 
 ---
 
-### Step 4: Calculate Required Additional Staff
+### Step 4: Calculate Required Staff (with Adjustable Utilization)
 
-We calculate two scenarios:
-
-#### Scenario A: Maintaining Current Utilization (Realistic)
-
-Assumes staff continue to operate at current productivity levels (e.g., 73% utilization).
-
+**Formula:**
 ```
-Additional Consultants Needed = 
-  (Additional Demand × Consultant Proportion) / Average Actual Productivity Per Consultant
+Adjusted Capacity Per Staff = Base Capacity Per Staff × (Target Utilization / Current Utilization)
 
-Additional Non-Consultants Needed = 
-  (Additional Demand × Non-Consultant Proportion) / Average Actual Productivity Per Non-Consultant
+Required Staff = Future Demand / Adjusted Capacity Per Staff
 ```
 
-**Example:**
+**Outpatients Example:**
 ```
-Additional Consultant Patients = 505 × 0.652 = 329 patients
-Additional Non-Consultant Patients = 505 × 0.348 = 176 patients
+Current State:
+- 5 consultants at 1000 patients/year each (at 75% utilization)
+- Future demand: 7000 patients
 
-Additional Consultants = 329 / 260 = 1.27 → Round up to 2 consultants
-Additional Non-Consultants = 176 / 175 = 1.00 → Round up to 1 non-consultant
-```
+At 75% Utilization (Current):
+- Capacity per consultant: 1000 patients/year
+- Required: 7000 / 1000 = 7 consultants
+- Additional needed: 7 - 5 = +2 consultants
 
-**Total Additional Staff: +2 consultants, +1 non-consultant**
+At 100% Utilization:
+- Adjusted capacity: 1000 × (100/75) = 1333 patients/year per consultant
+- Required: 7000 / 1333 = 5.25 → 6 consultants
+- Additional needed: 6 - 5 = +1 consultant
 
-#### Scenario B: Achieving 100% Utilization (Aspirational)
-
-Assumes staff achieve target productivity levels (100% utilization).
-
-```
-Additional Consultants Needed = 
-  (Additional Demand × Consultant Proportion) / Average Theoretical Productivity Per Consultant
-
-Additional Non-Consultants Needed = 
-  (Additional Demand × Non-Consultant Proportion) / Average Theoretical Productivity Per Non-Consultant
+Savings from efficiency improvement: 1 consultant
 ```
 
-**Example:**
+**Theatres Example:**
 ```
-Additional Consultants = 329 / 326 = 1.01 → Round up to 2 consultants
-Additional Non-Consultants = 176 / 290 = 0.61 → Round up to 1 non-consultant
-```
+Current State:
+- 4 consultants at 450 patients/year each (at 80% utilization)
+- Future demand: 2400 patients
 
-**Total Additional Staff: +2 consultants, +1 non-consultant**
+At 80% Utilization (Current):
+- Capacity per consultant: 450 patients/year
+- Required: 2400 / 450 = 5.33 → 6 consultants
+- Additional needed: +2 consultants
 
-**Potential Savings:**
-```
-Savings = Scenario A Staff - Scenario B Staff
-= (2 + 1) - (2 + 1) = 0 staff in this example
+At 100% Utilization:
+- Adjusted capacity: 450 × (100/80) = 562.5 patients/year per consultant
+- Required: 2400 / 562.5 = 4.27 → 5 consultants
+- Additional needed: +1 consultant
 
-(Note: Savings would be larger with lower current utilization rates or higher demand growth)
+Savings from efficiency improvement: 1 consultant
 ```
 
 ---
@@ -319,20 +297,48 @@ Savings = Scenario A Staff - Scenario B Staff
 ### Step 5: Calculate Capacity Gap
 
 ```
-Capacity Gap (Year N) = 
-  Year N Demand - (Current Staff Capacity at Current Productivity)
+Capacity Gap (Year N) = Year N Demand - Current Staff Capacity
 ```
 
 **Example:**
 ```
-Current Staff Capacity = 1,828 patients/year (with current productivity)
-Year 5 Demand = 2,333 patients/year
-Capacity Gap = 2,333 - 1,828 = 505 patients/year cannot be served without new staff
+Current Staff Capacity: 6800 patients/year
+Year 5 Demand: 8840 patients/year
+Capacity Gap: 2040 patients/year cannot be served without new staff
 ```
 
---
+---
 
-### Recommended Backend API Enhancements
+## User Interface
+
+### Utilization Slider
+
+Users can adjust the target utilization from current (e.g., 75%) to 100% using an interactive slider.
+
+**Display shows:**
+- Current utilization percentage
+- Selected target utilization
+- Efficiency improvement percentage
+- Updated staffing requirements in real-time
+
+### Projection Display Example
+
+```
+Specialty: Orthopaedics
+Year 5 Projections at 85% Utilization:
+
+Required Staff: 6 / 3 (Consultants / Non-consultants)
+Additional Staff Needed: +1 / +0
+
+Compared to Current Utilization (75%):
+Saves 1 consultant through 13% efficiency improvement
+```
+
+---
+
+## Backend API Implementation Notes
+
+### Recommended Backend API Enhancements (IMPLEMENTED IN V2.0)
 
 To improve accuracy, the Forecasting Baseline API should include:
 

@@ -37,6 +37,7 @@ export const VIEW_LEVELS = {
 
 // Metric keys for Outpatients
 export const OUTPATIENT_METRICS = {
+  PATIENTS_SEEN: 'patientsSeen',
   CLINICS_DONE: 'clinicsDone',
   PATIENTS_PER_CLINIC: 'patientsPerClinic',
   FIRST_FOLLOW_RATIO: 'firstFollowRatio',
@@ -47,6 +48,7 @@ export const OUTPATIENT_METRICS = {
 
 // Metric keys for Theatres
 export const THEATRE_METRICS = {
+  PATIENTS_SEEN: 'patientsSeen',
   SESSIONS_DONE: 'sessionsDone',
   PATIENTS_PER_SESSION: 'patientsPerSession',
   TOUCHTIME_UTIL: 'touchtimeUtil',
@@ -57,6 +59,7 @@ export const THEATRE_METRICS = {
 
 // Metric labels for Outpatients
 export const OUTPATIENT_METRIC_LABELS = {
+  [OUTPATIENT_METRICS.PATIENTS_SEEN]: 'Patients Seen',
   [OUTPATIENT_METRICS.CLINICS_DONE]: 'Clinics Done',
   [OUTPATIENT_METRICS.PATIENTS_PER_CLINIC]: 'Patients Per Clinic',
   [OUTPATIENT_METRICS.FIRST_FOLLOW_RATIO]: 'First:Follow-up Ratio',
@@ -67,12 +70,13 @@ export const OUTPATIENT_METRIC_LABELS = {
 
 // Metric labels for Theatres
 export const THEATRE_METRIC_LABELS = {
+  [THEATRE_METRICS.PATIENTS_SEEN]: 'Patients Seen',
   [THEATRE_METRICS.SESSIONS_DONE]: 'Sessions Done',
   [THEATRE_METRICS.PATIENTS_PER_SESSION]: 'Patients Per Session',
   [THEATRE_METRICS.TOUCHTIME_UTIL]: 'Touchtime Utilization',
   [THEATRE_METRICS.CANCELLATIONS]: 'Cancellation Rate',
-  [THEATRE_METRICS.LATE_STARTS]: 'Late Start (mins avg)',
-  [THEATRE_METRICS.EARLY_FINISH]: 'Early Finish (mins avg)'
+  [THEATRE_METRICS.LATE_STARTS]: 'Late Start Rate',
+  [THEATRE_METRICS.EARLY_FINISH]: 'Early Finish Rate'
 };
 
 // Get metric label based on tab
@@ -107,8 +111,10 @@ export const LOWER_IS_BETTER_METRICS = [
 
 // Metrics where being close to target is best (not higher or lower)
 export const TARGET_IS_BEST_METRICS = [
+  OUTPATIENT_METRICS.PATIENTS_SEEN,
   OUTPATIENT_METRICS.FIRST_FOLLOW_RATIO,
   OUTPATIENT_METRICS.CLINICS_DONE,
+  THEATRE_METRICS.PATIENTS_SEEN,
   THEATRE_METRICS.SESSIONS_DONE
 ];
 
@@ -192,7 +198,6 @@ export const getMetricColorClasses = (variance, metricType) => {
 export const CHART_COLORS = {
   ACTUAL: '#3b82f6',      // blue-500
   TARGET: '#10b981',      // emerald-500
-  BENCHMARK: '#f59e0b',   // amber-500
   BACKGROUND: '#f9fafb'   // gray-50
 };
 
@@ -282,7 +287,7 @@ export const TOOLTIPS = {
   PIC_RATE: 'Patient Initiated Cancellation rate - percentage of clinics cancelled by patients',
   FIRST_FOLLOW_RATIO: 'Ratio of first appointments to follow-up appointments',
   TOUCHTIME_UTIL: 'Percentage of available theatre time spent on patient care',
-  LATE_STARTS: 'Average number of minutes theatre sessions started late',
-  EARLY_FINISH: 'Average number of minutes theatre sessions finished early'
+  LATE_STARTS: 'Percentage of theatre sessions that started late',
+  EARLY_FINISH: 'Percentage of theatre sessions that finished early'
 };
 

@@ -3,6 +3,7 @@ import MetricCard from './MetricCard';
 import { CardSkeleton } from '../common/LoadingSpinner';
 import ErrorMessage from '../common/ErrorMessage';
 import { getMetricLabel } from '../../utils/constants';
+import { getEffectiveTarget } from '../../utils/metricHelpers';
 
 /**
  * ConsultantView component - displays detailed consultant-level metrics
@@ -85,7 +86,8 @@ const ConsultantView = ({
     );
   }
 
-  const metricKeys = data.metrics ? Object.keys(data.metrics) : [];
+  // Filter out patientsSeen from metric cards (only show in specialty/consultant rows)
+  const metricKeys = data.metrics ? Object.keys(data.metrics).filter(key => key !== 'patientsSeen') : [];
 
   // Generate insights based on metrics
   const generateInsights = () => {
@@ -174,18 +176,19 @@ const ConsultantView = ({
         <div className="grid grid-cols-3 gap-4 mb-8">
           {metricKeys.map(key => {
             const metric = data.metrics[key];
+            const target = getEffectiveTarget(metric);
             return (
               <MetricCard 
                 key={key}
                 label={getMetricLabel(key, activeTab)}
                 actual={metric.actual}
-                target={metric.planned || metric.benchmark || metric.target}
+                target={target}
                 variance={metric.variance}
                 metricType={key}
                 onClick={() => onMetricClick({
                   label: getMetricLabel(key, activeTab),
                   actual: metric.actual,
-                  target: metric.planned || metric.benchmark || metric.target,
+                  target: target,
                   variance: metric.variance,
                   type: key
                 })}

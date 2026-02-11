@@ -9,7 +9,7 @@ import { getMetricColorClasses } from '../../utils/constants';
  * @param {Object} props
  * @param {string} props.label - Metric label/name
  * @param {number} props.actual - Actual value
- * @param {number} props.target - Target/benchmark/planned value
+ * @param {number} props.target - Target value (consolidated from backend's target/benchmark/planned)
  * @param {number} props.variance - Variance percentage
  * @param {string} props.metricType - Metric type for color coding
  * @param {string} props.size - 'small' or 'normal' (default: 'normal')
@@ -32,12 +32,19 @@ const MetricCard = ({
   const formatValue = (value) => {
     if (value === null || value === undefined) return '-';
     
+    // Patients Seen should be shown as whole number with comma formatting
+    if (metricType === 'patientsSeen') {
+      return Math.round(value).toLocaleString();
+    }
+    
     // Check if this is a percentage/rate metric
     const isPercentage = metricType && (
       metricType.toLowerCase().includes('rate') ||
       metricType.toLowerCase().includes('ratio') ||
       metricType.toLowerCase().includes('util') ||
-      metricType.toLowerCase().includes('cancellation')
+      metricType.toLowerCase().includes('cancellation') ||
+      metricType === 'lateStarts' ||
+      metricType === 'earlyFinish'
     );
     
     return isPercentage ? `${value.toFixed(1)}%` : value.toFixed(1);
@@ -49,12 +56,19 @@ const MetricCard = ({
   const formatTarget = (value) => {
     if (value === null || value === undefined) return '-';
     
+    // Patients Seen target should be shown as whole number with comma formatting
+    if (metricType === 'patientsSeen') {
+      return Math.round(value).toLocaleString();
+    }
+    
     // Check if this is a percentage/rate metric
     const isPercentage = metricType && (
       metricType.toLowerCase().includes('rate') ||
       metricType.toLowerCase().includes('ratio') ||
       metricType.toLowerCase().includes('util') ||
-      metricType.toLowerCase().includes('cancellation')
+      metricType.toLowerCase().includes('cancellation') ||
+      metricType === 'lateStarts' ||
+      metricType === 'earlyFinish'
     );
     
     return isPercentage ? `${value.toFixed(1)}%` : value.toFixed(1);

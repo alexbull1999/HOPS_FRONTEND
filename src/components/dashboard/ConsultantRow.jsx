@@ -1,5 +1,6 @@
 import { ChevronRight, Users } from 'lucide-react';
 import { getMetricLabel, getMetricColorClasses } from '../../utils/constants';
+import { getEffectiveTarget } from '../../utils/metricHelpers';
 
 /**
  * ConsultantRow component - displays consultant summary with metrics
@@ -12,7 +13,8 @@ import { getMetricLabel, getMetricColorClasses } from '../../utils/constants';
  */
 const ConsultantRow = ({ consultant, onClick, activeTab }) => {
   const metrics = consultant.metrics;
-  const metricKeys = Object.keys(metrics);
+  // Filter out patientsSeen from consultant row display
+  const metricKeys = Object.keys(metrics).filter(key => key !== 'patientsSeen');
   
   return (
     <div 
@@ -40,14 +42,26 @@ const ConsultantRow = ({ consultant, onClick, activeTab }) => {
           const shortLabel = label.split(' ').slice(0, 2).join(' ');
           const colorClasses = getMetricColorClasses(metric.variance, key);
           
+          // Format value based on metric type
+          let displayValue;
+          if (key === 'patientsSeen') {
+            displayValue = metric.actual?.toLocaleString() || '-';
+          } else if (key.includes('Done') || key.includes('Sessions')) {
+            const target = getEffectiveTarget(metric);
+            displayValue = `${metric.actual}/${target || '-'}`;
+          } else if (key.includes('Rate') || key.includes('rate') || key === 'lateStarts' || key === 'earlyFinish' || key.includes('cancellation') || key.includes('Util')) {
+            // Display rates, percentages, and utilization with % sign
+            displayValue = `${metric.actual?.toFixed(1) || '0.0'}%`;
+          } else {
+            // Default for other metrics (like firstFollowRatio shown as decimal)
+            displayValue = metric.actual?.toFixed(1) || '-';
+          }
+          
           return (
             <div key={key} className="text-center">
               <div className="text-xs text-gray-500 mb-1.5 font-medium">{shortLabel}</div>
               <div className={`text-base font-bold tracking-tight ${colorClasses.text}`}>
-                {key.includes('Done') || key.includes('Sessions')
-                  ? `${metric.actual}/${metric.planned}` 
-                  : metric.actual?.toFixed(1) || '-'
-                }
+                {displayValue}
               </div>
             </div>
           );

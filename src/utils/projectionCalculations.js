@@ -1,18 +1,64 @@
 /**
  * Projection Calculations Utility
  * Handles client-side calculations for demand forecasting projections
+ * 
+ * Uses simplified capacity model based on patients per year (from 12-month actuals)
+ * rather than clinic-based calculations.
  */
+
+import { getEffectiveTarget } from './metricHelpers';
+
+/**
+ * Calculate current utilization rate from dashboard metrics
+ * @param {Object} dashboardMetrics - Dashboard API metrics for the specialty
+ * @param {string} serviceType - 'outpatients' or 'theatres'
+ * @returns {number} Current utilization percentage (0-100)
+ */
+export const calculateCurrentUtilization = (dashboardMetrics, serviceType) => {
+  if (!dashboardMetrics) return 100;
+
+  // Get the relevant metric based on service type
+  const metric = serviceType === 'outpatients' 
+    ? dashboardMetrics.patientsPerClinic 
+    : dashboardMetrics.patientsPerSession;
+
+  if (!metric) return 100;
+
+  // Get effective target (consolidates target/benchmark/planned)
+  const target = getEffectiveTarget(metric);
+  const actual = metric.actual;
+
+  // If no target or no actual data, assume 100% utilization
+  if (!target || !actual || target === 0) return 100;
+
+  // Calculate utilization as actual/target percentage
+  const utilization = (actual / target) * 100;
+
+  // Cap at 100% (don't show >100% as current utilization)
+  return Math.min(100, Math.round(utilization));
+};
 
 /**
  * Calculate projections for outpatients service type
  * @param {Object} specialty - Specialty baseline data
  * @param {Object} growthRates - Growth rates for this specialty
  * @param {number} timeHorizon - Number of years to project
+ * @param {number} targetUtilization - Target utilization percentage (e.g., 100 for 100%)
+ * @param {number} currentUtilization - Current utilization percentage (e.g., 86 for 86%)
  * @returns {Array} Year-by-year projections
  */
-const calculateOutpatientsProjections = (specialty, growthRates, timeHorizon) => {
+export const calculateOutpatientsProjections = (specialty, growthRates, timeHorizon, targetUtilization = 100, currentUtilization = 100) => {
   const projections = [];
   const currentYear = new Date().getFullYear();
+
+  // Base capacity per staff member (from 12-month actual performance at current utilization)
+  const consultantPatientsPerYear = specialty.productivity.consultantPatientsPerYear || 0;
+  const nonConsultantPatientsPerYear = specialty.productivity.nonConsultantPatientsPerYear || 0;
+
+  // Utilization adjustment factor
+  // If current utilization is 86% and we want 100%, multiply capacity by 100/86 = 1.16
+  // If we maintain current utilization (86%), multiply by 86/86 = 1.0 (no change)
+  const utilizationFactor = currentUtilization > 0 ? targetUtilization / currentUtilization : 1;
 
   // Year 0 is the baseline
   projections.push({
@@ -22,7 +68,8 @@ const calculateOutpatientsProjections = (specialty, growthRates, timeHorizon) =>
     requiredStaff: { ...specialty.staff },
     additionalStaff: { consultants: 0, nonConsultants: 0 },
     capacityGap: 0,
-    utilizationRate: 100
+    utilizationRate: 100,
+    targetUtilization: targetUtilization
   });
 
   // Calculate for each year
@@ -56,35 +103,51 @@ const calculateOutpatientsProjections = (specialty, growthRates, timeHorizon) =>
       demand.followUp.consultant + 
       demand.followUp.nonConsultant;
 
-    // Calculate required staff based on productivity
-    const consultantCapacity = 
-      specialty.productivity.consultantClinicsPerYear * 
-      specialty.productivity.consultantPatientsPerClinic;
-    
-    const nonConsultantCapacity = 
-      specialty.productivity.nonConsultantClinicsPerYear * 
-      specialty.productivity.nonConsultantPatientsPerClinic;
-
+    // Calculate additional demand (new patients compared to baseline)
     const consultantDemand = demand.first.consultant + demand.followUp.consultant;
     const nonConsultantDemand = demand.first.nonConsultant + demand.followUp.nonConsultant;
+    
+    const baselineConsultantDemand = specialty.demand.first.consultant + specialty.demand.followUp.consultant;
+    const baselineNonConsultantDemand = specialty.demand.first.nonConsultant + specialty.demand.followUp.nonConsultant;
+    
+    const additionalConsultantDemand = consultantDemand - baselineConsultantDemand;
+    const additionalNonConsultantDemand = nonConsultantDemand - baselineNonConsultantDemand;
 
-    const requiredStaff = {
-      consultants: Math.ceil(consultantDemand / consultantCapacity),
-      nonConsultants: Math.ceil(nonConsultantDemand / nonConsultantCapacity)
-    };
+    // Use backend's per-consultant capacity directly
+    // Backend already provides annualized patients per consultant/non-consultant from 12-month actuals
+    const capacityPerConsultant = consultantPatientsPerYear;
+    const capacityPerNonConsultant = nonConsultantPatientsPerYear;
 
+    // Apply utilization adjustment
+    // If improving from current utilization to target (e.g., 86% to 100%), each staff member can handle more
+    const adjustedCapacityPerConsultant = capacityPerConsultant * utilizationFactor;
+    const adjustedCapacityPerNonConsultant = capacityPerNonConsultant * utilizationFactor;
+
+    // Calculate additional staff needed based on additional demand
     const additionalStaff = {
-      consultants: Math.max(0, requiredStaff.consultants - specialty.staff.consultants),
-      nonConsultants: Math.max(0, requiredStaff.nonConsultants - specialty.staff.nonConsultants)
+      consultants: adjustedCapacityPerConsultant > 0 && additionalConsultantDemand > 0
+        ? Math.ceil(additionalConsultantDemand / adjustedCapacityPerConsultant) 
+        : 0,
+      nonConsultants: adjustedCapacityPerNonConsultant > 0 && additionalNonConsultantDemand > 0
+        ? Math.ceil(additionalNonConsultantDemand / adjustedCapacityPerNonConsultant) 
+        : 0
     };
 
-    // Calculate capacity with current staff
+    // Required staff = current staff + additional staff
+    const requiredStaff = {
+      consultants: specialty.staff.consultants + additionalStaff.consultants,
+      nonConsultants: specialty.staff.nonConsultants + additionalStaff.nonConsultants
+    };
+
+    // Calculate capacity with current staff at current productivity
     const currentCapacity = 
-      (specialty.staff.consultants * consultantCapacity) +
-      (specialty.staff.nonConsultants * nonConsultantCapacity);
+      (specialty.staff.consultants * consultantPatientsPerYear) +
+      (specialty.staff.nonConsultants * nonConsultantPatientsPerYear);
 
     const capacityGap = Math.max(0, demand.total - currentCapacity);
-    const utilizationRate = Math.round((demand.total / currentCapacity) * 100);
+    const utilizationRate = currentCapacity > 0 
+      ? Math.round((demand.total / currentCapacity) * 100) 
+      : 0;
 
     projections.push({
       year,
@@ -93,7 +156,8 @@ const calculateOutpatientsProjections = (specialty, growthRates, timeHorizon) =>
       requiredStaff,
       additionalStaff,
       capacityGap,
-      utilizationRate
+      utilizationRate,
+      targetUtilization: targetUtilization
     });
   }
 
@@ -105,11 +169,20 @@ const calculateOutpatientsProjections = (specialty, growthRates, timeHorizon) =>
  * @param {Object} specialty - Specialty baseline data
  * @param {number} growthRate - Growth rate percentage for this specialty
  * @param {number} timeHorizon - Number of years to project
+ * @param {number} targetUtilization - Target utilization percentage (e.g., 100 for 100%)
+ * @param {number} currentUtilization - Current utilization percentage (e.g., 86 for 86%)
  * @returns {Array} Year-by-year projections
  */
-const calculateTheatresProjections = (specialty, growthRate, timeHorizon) => {
+export const calculateTheatresProjections = (specialty, growthRate, timeHorizon, targetUtilization = 100, currentUtilization = 100) => {
   const projections = [];
   const currentYear = new Date().getFullYear();
+
+  // Base capacity per staff member (from 12-month actual performance at current utilization)
+  const consultantPatientsPerYear = specialty.productivity.consultantPatientsPerYear || 0;
+
+  // Utilization adjustment factor
+  // If current utilization is 86% and we want 100%, multiply capacity by 100/86 = 1.16
+  const utilizationFactor = currentUtilization > 0 ? targetUtilization / currentUtilization : 1;
 
   // Year 0 is the baseline
   projections.push({
@@ -119,7 +192,8 @@ const calculateTheatresProjections = (specialty, growthRate, timeHorizon) => {
     requiredStaff: { consultants: specialty.staff.consultants },
     additionalStaff: { consultants: 0 },
     capacityGap: 0,
-    utilizationRate: 100
+    utilizationRate: 100,
+    targetUtilization: targetUtilization
   });
 
   // Calculate for each year
@@ -133,23 +207,36 @@ const calculateTheatresProjections = (specialty, growthRate, timeHorizon) => {
       )
     };
 
-    // Calculate required staff based on productivity
-    const consultantCapacity = 
-      specialty.productivity.consultantSessionsPerYear * 
-      specialty.productivity.consultantPatientsPerSession;
+    // Calculate additional demand (new operations compared to baseline)
+    const baselineDemand = specialty.demand.totalOperations;
+    const additionalDemand = demand.totalOperations - baselineDemand;
 
-    const requiredStaff = {
-      consultants: Math.ceil(demand.totalOperations / consultantCapacity)
-    };
+    // Use backend's per-consultant capacity directly
+    // Backend already provides annualized patients per consultant from 12-month actuals
+    const capacityPerConsultant = consultantPatientsPerYear;
 
+    // Apply utilization adjustment
+    // If improving from current to target utilization, each staff can handle more
+    const adjustedCapacityPerConsultant = capacityPerConsultant * utilizationFactor;
+
+    // Calculate additional staff needed based on additional demand
     const additionalStaff = {
-      consultants: Math.max(0, requiredStaff.consultants - specialty.staff.consultants)
+      consultants: adjustedCapacityPerConsultant > 0 && additionalDemand > 0
+        ? Math.ceil(additionalDemand / adjustedCapacityPerConsultant) 
+        : 0
     };
 
-    // Calculate capacity with current staff
-    const currentCapacity = specialty.staff.consultants * consultantCapacity;
+    // Required staff = current staff + additional staff
+    const requiredStaff = {
+      consultants: specialty.staff.consultants + additionalStaff.consultants
+    };
+
+    // Calculate capacity with current staff at current productivity
+    const currentCapacity = specialty.staff.consultants * consultantPatientsPerYear;
     const capacityGap = Math.max(0, demand.totalOperations - currentCapacity);
-    const utilizationRate = Math.round((demand.totalOperations / currentCapacity) * 100);
+    const utilizationRate = currentCapacity > 0 
+      ? Math.round((demand.totalOperations / currentCapacity) * 100) 
+      : 0;
 
     projections.push({
       year,
@@ -158,7 +245,8 @@ const calculateTheatresProjections = (specialty, growthRate, timeHorizon) => {
       requiredStaff,
       additionalStaff,
       capacityGap,
-      utilizationRate
+      utilizationRate,
+      targetUtilization: targetUtilization
     });
   }
 
@@ -169,9 +257,11 @@ const calculateTheatresProjections = (specialty, growthRate, timeHorizon) => {
  * Calculate projections for a scenario
  * @param {Object} baselineData - Baseline data from API
  * @param {Object} scenario - Scenario configuration
+ * @param {number} targetUtilization - Target utilization percentage (default 100)
+ * @param {number} currentUtilization - Current utilization percentage (default 100)
  * @returns {Object} Projection data with summary and specialty breakdowns
  */
-export const calculateProjections = (baselineData, scenario) => {
+export const calculateProjections = (baselineData, scenario, targetUtilization = 100, currentUtilization = 100) => {
   const serviceType = scenario.serviceType;
   const serviceData = baselineData[serviceType];
   
@@ -189,7 +279,9 @@ export const calculateProjections = (baselineData, scenario) => {
       projectionsByYear = calculateOutpatientsProjections(
         specialty,
         growthConfig,
-        scenario.timeHorizon
+        scenario.timeHorizon,
+        targetUtilization,
+        currentUtilization
       );
     } else if (serviceType === 'theatres') {
       const growthRate = typeof growthConfig === 'number' 
@@ -199,7 +291,9 @@ export const calculateProjections = (baselineData, scenario) => {
       projectionsByYear = calculateTheatresProjections(
         specialty,
         growthRate,
-        scenario.timeHorizon
+        scenario.timeHorizon,
+        targetUtilization,
+        currentUtilization
       );
     }
 

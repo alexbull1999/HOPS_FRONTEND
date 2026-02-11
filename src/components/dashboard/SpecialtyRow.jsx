@@ -1,5 +1,6 @@
 import { ChevronRight, Activity, Eye, PersonStanding } from 'lucide-react';
 import { getMetricLabel, getMetricColorClasses } from '../../utils/constants';
+import { getEffectiveTarget } from '../../utils/metricHelpers';
 
 /**
  * Get the appropriate icon for a specialty
@@ -35,59 +36,36 @@ const getSpecialtyIcon = (specialtyName) => {
 const SpecialtyRow = ({ specialty, onClick, activeTab }) => {
   const metrics = specialty.metrics;
   
-  // Calculate "Patients Seen" metric from existing data
-  // This will be provided directly by backend in the future
-  const calculatePatientsSeen = () => {
-    if (activeTab === 'outpatients') {
-      const clinicsDone = metrics.clinicsDone;
-      const patientsPerClinic = metrics.patientsPerClinic;
-      
-      const actual = Math.round((clinicsDone?.actual || 0) * (patientsPerClinic?.actual || 0));
-      const target = Math.round((clinicsDone?.planned || 0) * (patientsPerClinic?.benchmark || patientsPerClinic?.target || 0));
-      const variance = target > 0 ? ((actual - target) / target) * 100 : 0;
-      
-      return {
-        actual,
-        target,
-        variance
-      };
-    } else {
-      // Theatres
-      const sessionsDone = metrics.sessionsDone;
-      const patientsPerSession = metrics.patientsPerSession;
-      
-      const actual = Math.round((sessionsDone?.actual || 0) * (patientsPerSession?.actual || 0));
-      const target = Math.round((sessionsDone?.planned || 0) * (patientsPerSession?.benchmark || patientsPerSession?.target || 0));
-      const variance = target > 0 ? ((actual - target) / target) * 100 : 0;
-      
-      return {
-        actual,
-        target,
-        variance
-      };
-    }
-  };
-  
-  const patientsSeen = calculatePatientsSeen();
-  const patientsSeenColorClasses = getMetricColorClasses(patientsSeen.variance, 'patientsSeen');
-  
-  // Get first 3 metrics after patients seen
-  // Outpatients: clinicsDone, patientsPerClinic, firstFollowRatio
-  // Theatres: sessionsDone, patientsPerSession, touchtimeUtil
-  const metricKeys = Object.keys(metrics).slice(0, 3);
+  // Get first 4 metrics from backend
+  // Outpatients: patientsSeen, clinicsDone, patientsPerClinic, firstFollowRatio
+  // Theatres: patientsSeen, sessionsDone, patientsPerSession, touchtimeUtil
+  const metricKeys = Object.keys(metrics).slice(0, 4);
   
   /**
    * Format metric display with actual vs target
    */
   const formatMetricDisplay = (key, metric) => {
-    // Clinics/Sessions Done: Show as actual/planned
-    if (key.includes('Done') || key.includes('Sessions')) {
-      return `${metric.actual}/${metric.planned}`;
+    const target = getEffectiveTarget(metric);
+    
+    // Patients Seen: Show as actual with target
+    if (key === 'patientsSeen') {
+      return (
+        <div className="flex flex-col items-center">
+          <div className="text-2xl font-bold">{metric.actual?.toLocaleString() || '0'}</div>
+          <div className="text-xs text-gray-500 mt-0.5">
+            {target ? `Target: ${Math.round(target).toLocaleString()}` : 'No target set'}
+          </div>
+        </div>
+      );
     }
     
-    // Patients Per: Show as actual vs benchmark/target
+    // Clinics/Sessions Done: Show as actual/target
+    if (key.includes('Done') || key.includes('Sessions')) {
+      return `${metric.actual}/${target || '-'}`;
+    }
+    
+    // Patients Per: Show as actual vs target
     if (key.includes('Per')) {
-      const target = metric.benchmark || metric.target || metric.planned;
       return (
         <div className="flex flex-col items-center">
           <div className="text-2xl font-bold">{metric.actual?.toFixed(1) || '0.0'}</div>
@@ -100,7 +78,6 @@ const SpecialtyRow = ({ specialty, onClick, activeTab }) => {
     
     // First:Follow-up Ratio: Show as ratio with target
     if (key.includes('Ratio')) {
-      const target = metric.target || metric.benchmark;
       const actual = metric.actual || 0;
       // Convert decimal to simplified ratio (e.g., 0.3 = 3:7)
       const firstPct = Math.round(actual * 10);
@@ -118,12 +95,23 @@ const SpecialtyRow = ({ specialty, onClick, activeTab }) => {
     
     // Utilization / Percentage metrics: Show with target
     if (key.includes('Util') || key.includes('touchtime')) {
-      const target = metric.benchmark || metric.target || metric.planned;
       return (
         <div className="flex flex-col items-center">
           <div className="text-2xl font-bold">{metric.actual?.toFixed(1) || '0.0'}</div>
           <div className="text-xs text-gray-500 mt-0.5">
             {target ? `Target: ${target.toFixed(1)}` : 'No target set'}
+          </div>
+        </div>
+      );
+    }
+    
+    // Rate metrics (DNA, HIC, PIC, Cancellations, Late Starts, Early Finish): Show as percentage with target
+    if (key.includes('Rate') || key.includes('rate') || key === 'lateStarts' || key === 'earlyFinish' || key.includes('cancellation')) {
+      return (
+        <div className="flex flex-col items-center">
+          <div className="text-2xl font-bold">{metric.actual?.toFixed(1) || '0.0'}%</div>
+          <div className="text-xs text-gray-500 mt-0.5">
+            {target ? `Target: ${target.toFixed(1)}%` : 'No target set'}
           </div>
         </div>
       );
@@ -154,22 +142,8 @@ const SpecialtyRow = ({ specialty, onClick, activeTab }) => {
         <ChevronRight className="text-gray-400" size={24} strokeWidth={2} />
       </div>
       
-      {/* Metrics Grid - Now showing 4 metrics */}
+      {/* Metrics Grid - Showing 4 metrics from backend */}
       <div className="grid grid-cols-4 gap-6">
-        {/* First metric: Patients Seen (calculated) */}
-        <div className="text-center">
-          <div className="text-sm text-gray-600 mb-2 font-medium">Patients Seen</div>
-          <div className={`text-2xl font-bold tracking-tight ${patientsSeenColorClasses.text}`}>
-            <div className="flex flex-col items-center">
-              <div className="text-2xl font-bold">{patientsSeen.actual.toLocaleString()}</div>
-              <div className="text-xs text-gray-500 mt-0.5">
-                {patientsSeen.target > 0 ? `Target: ${patientsSeen.target.toLocaleString()}` : 'No target set'}
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        {/* Original 3 metrics */}
         {metricKeys.map(key => {
           const metric = metrics[key];
           const label = getMetricLabel(key, activeTab);

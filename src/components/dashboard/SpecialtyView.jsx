@@ -4,6 +4,7 @@ import ConsultantRow from './ConsultantRow';
 import { CardSkeleton, RowSkeleton } from '../common/LoadingSpinner';
 import ErrorMessage from '../common/ErrorMessage';
 import { getMetricLabel } from '../../utils/constants';
+import { getEffectiveTarget } from '../../utils/metricHelpers';
 
 /**
  * Get the appropriate icon for a specialty
@@ -111,7 +112,8 @@ const SpecialtyView = ({
     );
   }
 
-  const metricKeys = data.metrics ? Object.keys(data.metrics) : [];
+  // Filter out patientsSeen from metric cards (only show in specialty rows at trust level)
+  const metricKeys = data.metrics ? Object.keys(data.metrics).filter(key => key !== 'patientsSeen') : [];
   const consultants = data.consultants || [];
 
   // Generate insights based on specialty metrics
@@ -229,18 +231,19 @@ const SpecialtyView = ({
         <div className="grid grid-cols-3 gap-4 mb-8">
           {metricKeys.map(key => {
             const metric = data.metrics[key];
+            const target = getEffectiveTarget(metric);
             return (
               <MetricCard 
                 key={key}
                 label={getMetricLabel(key, activeTab)}
                 actual={metric.actual}
-                target={metric.planned || metric.benchmark || metric.target}
+                target={target}
                 variance={metric.variance}
                 metricType={key}
                 onClick={() => onMetricClick({
                   label: getMetricLabel(key, activeTab),
                   actual: metric.actual,
-                  target: metric.planned || metric.benchmark || metric.target,
+                  target: target,
                   variance: metric.variance,
                   type: key
                 })}
