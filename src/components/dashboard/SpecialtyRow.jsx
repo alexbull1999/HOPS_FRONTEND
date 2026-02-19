@@ -105,8 +105,20 @@ const SpecialtyRow = ({ specialty, onClick, activeTab }) => {
       );
     }
     
-    // Rate metrics (DNA, HIC, PIC, Cancellations, Late Starts, Early Finish): Show as percentage with target
-    if (key.includes('Rate') || key.includes('rate') || key === 'lateStarts' || key === 'earlyFinish' || key.includes('cancellation')) {
+    // Average Late Start / Average Early Finish (mins): same backend data, format as mins
+    if (key === 'lateStarts' || key === 'earlyFinish') {
+      return (
+        <div className="flex flex-col items-center">
+          <div className="text-2xl font-bold">{metric.actual != null ? `${metric.actual.toFixed(1)} mins` : '-'}</div>
+          <div className="text-xs text-gray-500 mt-0.5">
+            {target != null ? `Target: ${target.toFixed(1)} mins` : 'No target set'}
+          </div>
+        </div>
+      );
+    }
+    
+    // Rate metrics (DNA, HIC, PIC, Cancellations): Show as percentage with target
+    if (key.includes('Rate') || key.includes('rate') || key.includes('cancellation')) {
       return (
         <div className="flex flex-col items-center">
           <div className="text-2xl font-bold">{metric.actual?.toFixed(1) || '0.0'}%</div>

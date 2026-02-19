@@ -176,23 +176,21 @@ const EditTargetsModal = ({ specialty, trustDefaults, onClose, onSave, isLoading
               />
 
               <TargetInput
-                label="Late Start Rate Target"
-                helpText="(percentage, e.g., 5.0 for 5%)"
+                label="Average Late Start Target (mins)"
+                helpText="(minutes, e.g., 5 for 5 minutes)"
                 value={theatreTargets.lateStart}
                 onChange={(val) => setTheatreTargets({ ...theatreTargets, lateStart: val })}
                 trustDefault={trustDefaults?.theatre_targets?.late_start}
                 min="0"
-                max="100"
               />
 
               <TargetInput
-                label="Early Finish Rate Target"
-                helpText="(percentage, e.g., 8.0 for 8%)"
+                label="Average Early Finish Target (mins)"
+                helpText="(minutes, e.g., 8 for 8 minutes)"
                 value={theatreTargets.earlyFinish}
                 onChange={(val) => setTheatreTargets({ ...theatreTargets, earlyFinish: val })}
                 trustDefault={trustDefaults?.theatre_targets?.early_finish}
                 min="0"
-                max="100"
               />
             </div>
           </div>

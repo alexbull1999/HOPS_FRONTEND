@@ -106,8 +106,8 @@ const SpecialtyTargetsTable = ({ specialties, onEdit, isLoading }) => {
                       <div>Patients Per: {specialty.theatreTargets.patientsPerSession || 'Not set'}</div>
                       <div>Touchtime: {specialty.theatreTargets.touchtimeUtil ? `${specialty.theatreTargets.touchtimeUtil}%` : 'Not set'}</div>
                       <div>Cancellation: {specialty.theatreTargets.cancellationRate ? `${specialty.theatreTargets.cancellationRate}%` : 'Not set'}</div>
-                      <div>Late Start: {specialty.theatreTargets.lateStart ? `${specialty.theatreTargets.lateStart}%` : 'Not set'}</div>
-                      <div>Early Finish: {specialty.theatreTargets.earlyFinish ? `${specialty.theatreTargets.earlyFinish}%` : 'Not set'}</div>
+                      <div>Late Start: {specialty.theatreTargets.lateStart != null ? `${specialty.theatreTargets.lateStart} mins` : 'Not set'}</div>
+                      <div>Early Finish: {specialty.theatreTargets.earlyFinish != null ? `${specialty.theatreTargets.earlyFinish} mins` : 'Not set'}</div>
                     </div>
                   ) : (
                     <span className="text-gray-400 italic">No targets set</span>
