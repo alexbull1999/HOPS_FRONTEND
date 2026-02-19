@@ -37,14 +37,23 @@ const MetricCard = ({
       return Math.round(value).toLocaleString();
     }
     
+    // First:Follow-up Ratio: show as X:Y (e.g. 3:7) not as percentage
+    if (metricType === 'firstFollowRatio') {
+      const first = Math.round(value * 10);
+      const follow = 10 - first;
+      return `${first}:${follow}`;
+    }
+    
+    // Average Late Start / Average Early Finish: show as minutes (same backend data, format as mins)
+    if (metricType === 'lateStarts' || metricType === 'earlyFinish') {
+      return `${value.toFixed(1)} mins`;
+    }
+    
     // Check if this is a percentage/rate metric
     const isPercentage = metricType && (
       metricType.toLowerCase().includes('rate') ||
-      metricType.toLowerCase().includes('ratio') ||
       metricType.toLowerCase().includes('util') ||
-      metricType.toLowerCase().includes('cancellation') ||
-      metricType === 'lateStarts' ||
-      metricType === 'earlyFinish'
+      metricType.toLowerCase().includes('cancellation')
     );
     
     return isPercentage ? `${value.toFixed(1)}%` : value.toFixed(1);
@@ -61,14 +70,23 @@ const MetricCard = ({
       return Math.round(value).toLocaleString();
     }
     
+    // First:Follow-up Ratio: show as X:Y (e.g. 3:7) not as percentage
+    if (metricType === 'firstFollowRatio') {
+      const first = Math.round(value * 10);
+      const follow = 10 - first;
+      return `${first}:${follow}`;
+    }
+    
+    // Average Late Start / Average Early Finish: show as minutes (same backend data, format as mins)
+    if (metricType === 'lateStarts' || metricType === 'earlyFinish') {
+      return `${value.toFixed(1)} mins`;
+    }
+    
     // Check if this is a percentage/rate metric
     const isPercentage = metricType && (
       metricType.toLowerCase().includes('rate') ||
-      metricType.toLowerCase().includes('ratio') ||
       metricType.toLowerCase().includes('util') ||
-      metricType.toLowerCase().includes('cancellation') ||
-      metricType === 'lateStarts' ||
-      metricType === 'earlyFinish'
+      metricType.toLowerCase().includes('cancellation')
     );
     
     return isPercentage ? `${value.toFixed(1)}%` : value.toFixed(1);

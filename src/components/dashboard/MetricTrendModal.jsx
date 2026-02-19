@@ -100,13 +100,21 @@ const MetricTrendModal = ({
                 <div className="bg-gray-50 rounded-lg p-4">
                   <div className="text-sm text-gray-600 mb-1">Current Value</div>
                   <div className="text-2xl font-bold text-gray-900">
-                    {metric.actual?.toFixed(1) || '-'}
+                    {metric.type === 'firstFollowRatio' && metric.actual != null
+                      ? `${Math.round(metric.actual * 10)}:${10 - Math.round(metric.actual * 10)}`
+                      : (metric.type === 'lateStarts' || metric.type === 'earlyFinish') && metric.actual != null
+                        ? `${metric.actual.toFixed(1)} mins`
+                        : (metric.actual?.toFixed(1) || '-')}
                   </div>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-4">
                   <div className="text-sm text-gray-600 mb-1">Target</div>
                   <div className="text-2xl font-bold text-gray-900">
-                    {metric.target?.toFixed(1) || '-'}
+                    {metric.type === 'firstFollowRatio' && metric.target != null
+                      ? `${Math.round(metric.target * 10)}:${10 - Math.round(metric.target * 10)}`
+                      : (metric.type === 'lateStarts' || metric.type === 'earlyFinish') && metric.target != null
+                        ? `${metric.target.toFixed(1)} mins`
+                        : (metric.target?.toFixed(1) || '-')}
                   </div>
                 </div>
                 <div className={`${colorClasses.bg} rounded-lg p-4`}>

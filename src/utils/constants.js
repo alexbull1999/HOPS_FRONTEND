@@ -75,8 +75,8 @@ export const THEATRE_METRIC_LABELS = {
   [THEATRE_METRICS.PATIENTS_PER_SESSION]: 'Patients Per Session',
   [THEATRE_METRICS.TOUCHTIME_UTIL]: 'Touchtime Utilization',
   [THEATRE_METRICS.CANCELLATIONS]: 'Cancellation Rate',
-  [THEATRE_METRICS.LATE_STARTS]: 'Late Start Rate',
-  [THEATRE_METRICS.EARLY_FINISH]: 'Early Finish Rate'
+  [THEATRE_METRICS.LATE_STARTS]: 'Average Late Start (mins)',
+  [THEATRE_METRICS.EARLY_FINISH]: 'Average Early Finish (mins)'
 };
 
 // Get metric label based on tab

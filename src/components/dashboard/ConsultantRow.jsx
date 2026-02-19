@@ -49,11 +49,20 @@ const ConsultantRow = ({ consultant, onClick, activeTab }) => {
           } else if (key.includes('Done') || key.includes('Sessions')) {
             const target = getEffectiveTarget(metric);
             displayValue = `${metric.actual}/${target || '-'}`;
-          } else if (key.includes('Rate') || key.includes('rate') || key === 'lateStarts' || key === 'earlyFinish' || key.includes('cancellation') || key.includes('Util')) {
+          } else if (key.includes('Ratio')) {
+            // First:Follow-up Ratio: show as X:Y (e.g. 3:7) like TrustView and SpecialtyRow
+            const actual = metric.actual ?? 0;
+            const firstPct = Math.round(actual * 10);
+            const followPct = 10 - firstPct;
+            displayValue = `${firstPct}:${followPct}`;
+          } else if (key === 'lateStarts' || key === 'earlyFinish') {
+            // Average Late Start / Average Early Finish: same backend data, format as mins
+            displayValue = metric.actual != null ? `${metric.actual.toFixed(1)} mins` : '-';
+          } else if (key.includes('Rate') || key.includes('rate') || key.includes('cancellation') || key.includes('Util')) {
             // Display rates, percentages, and utilization with % sign
             displayValue = `${metric.actual?.toFixed(1) || '0.0'}%`;
           } else {
-            // Default for other metrics (like firstFollowRatio shown as decimal)
+            // Default for other metrics
             displayValue = metric.actual?.toFixed(1) || '-';
           }
           
